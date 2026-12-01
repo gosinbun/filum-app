@@ -1,7 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { CopyCommandChip, FilumActionButton, SectionEyebrow } from '../ui/Primitives';
+import { FilumActionButton, SectionEyebrow } from '../ui/Primitives';
 import { EASE_CINEMATIC, MagneticButton, SweepReveal } from '../ui/MotionPrimitives';
+
+const RELEASES_URL = 'https://github.com/gosinbun/filum-app/releases';
 
 interface HeroSectionProps {
   introReady: boolean;
@@ -65,7 +67,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
         </p>
       </SweepReveal>
 
-      {/* Unified Two-Step Setup Dock (clearly requires BOTH PC Host + Android App) */}
+      {/* Unified Two-Step Download Dock (clearly requires BOTH Windows .exe + Android .apk) */}
       <motion.div
         initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
         animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
@@ -82,7 +84,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
 
         <div className="liquid-glass inline-flex flex-col items-center gap-2.5 rounded-[28px] p-2.5 sm:flex-row sm:rounded-full">
           <MagneticButton strength={0.3} maxOffset={11}>
-            <CopyCommandChip stepLabel="1 · PC" command="npx filum setup" />
+            <FilumActionButton
+              stepLabel="1 · Windows"
+              label="Get Daemon (.exe)"
+              href={RELEASES_URL}
+              variant="glass"
+              icon="download"
+            />
           </MagneticButton>
 
           <span
@@ -95,8 +103,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
           <MagneticButton strength={0.3} maxOffset={11}>
             <FilumActionButton
               stepLabel="2 · Android"
-              label="Get Android App"
-              href="https://github.com/gosinbun/filum-app/releases"
+              label="Get Android (.apk)"
+              href={RELEASES_URL}
+              variant="primary"
+              icon="android"
             />
           </MagneticButton>
         </div>

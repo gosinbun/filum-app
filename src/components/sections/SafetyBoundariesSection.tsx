@@ -32,7 +32,7 @@ const BOUNDARIES = [
     body: 'Pairing is tied directly to your own GitHub identity. Your code stays on your computer with no third-party cloud workspace storing repositories.',
     proof: [
       { label: 'Owner', value: '@alexdev · Matched identity' },
-      { label: 'Storage', value: 'Your Windows disk · MIT open source' },
+      { label: 'Storage', value: 'Your Windows disk · Local-first & private' },
     ],
   },
 ];

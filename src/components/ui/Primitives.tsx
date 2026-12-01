@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Check, ChevronRight, Copy, Smartphone, Terminal } from 'lucide-react';
+import React from 'react';
+import { ChevronRight, Download, Smartphone } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EASE_CINEMATIC } from './MotionPrimitives';
 
@@ -104,33 +104,51 @@ interface FilumActionButtonProps {
   href?: string;
   full?: boolean;
   compact?: boolean;
+  variant?: 'primary' | 'glass';
+  icon?: 'android' | 'download';
   onClick?: () => void;
 }
 
 export const FilumActionButton: React.FC<FilumActionButtonProps> = ({
-  label = 'Get Android App',
+  label = 'Get Android (.apk)',
   stepLabel,
   href = '#setup',
   full = false,
   compact = false,
+  variant = 'primary',
+  icon = 'android',
   onClick,
 }) => {
   const padding = compact ? 'px-4 py-2 text-xs' : 'px-5 py-3 text-sm';
-  const classes = `group inline-flex items-center justify-center gap-2 rounded-full bg-white text-black font-medium transition-all hover:bg-white/92 hover:shadow-[0_10px_28px_-8px_rgba(101,68,183,0.55)] active:scale-[0.98] cursor-pointer ${padding} ${
+  const surfaceClasses =
+    variant === 'glass'
+      ? 'border border-white/15 bg-white/[0.06] text-white hover:border-[#6544b7]/75 hover:bg-[#261a45]/65'
+      : 'bg-white text-black hover:bg-white/92 hover:shadow-[0_10px_28px_-8px_rgba(101,68,183,0.55)]';
+
+  const classes = `group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all active:scale-[0.98] cursor-pointer ${padding} ${surfaceClasses} ${
     full ? 'w-full' : ''
   }`;
 
+  const iconSize = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
+  const badgeClasses =
+    variant === 'glass'
+      ? 'rounded-full bg-[#3b286b]/90 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-tight text-white'
+      : 'rounded-full bg-[#261a45] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-tight text-white';
+
   const content = (
     <>
-      {stepLabel && (
-        <span className="rounded-full bg-[#261a45] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-tight text-white">
-          {stepLabel}
-        </span>
+      {stepLabel && <span className={badgeClasses}>{stepLabel}</span>}
+      {icon === 'download' ? (
+        <Download
+          className={`${iconSize} ${variant === 'glass' ? 'text-[#c4b1f8]' : ''}`}
+          aria-hidden="true"
+        />
+      ) : (
+        <AndroidMark className={iconSize} />
       )}
-      <AndroidMark className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
       <span>{label}</span>
       <ChevronRight
-        className={`${compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} transition-transform group-hover:translate-x-[1.5px]`}
+        className={`${iconSize} transition-transform group-hover:translate-x-[1.5px]`}
         aria-hidden="true"
       />
     </>
@@ -173,60 +191,3 @@ export const SectionEyebrow: React.FC<SectionEyebrowProps> = ({ label, tag }) =>
     )}
   </div>
 );
-
-export const CopyCommandChip: React.FC<{
-  command?: string;
-  stepLabel?: string;
-  className?: string;
-}> = ({ command = 'npx filum setup', stepLabel, className = '' }) => {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const t = window.setTimeout(() => setCopied(false), 1800);
-    return () => window.clearTimeout(t);
-  }, [copied]);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopied(true);
-    } catch {
-      const el = document.createElement('textarea');
-      el.value = command;
-      el.setAttribute('readonly', '');
-      el.style.position = 'absolute';
-      el.style.left = '-9999px';
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-      setCopied(true);
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      aria-label={copied ? `Copied ${command}` : `Copy ${command}`}
-      className={`inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-3 font-mono text-xs text-white/90 transition-all hover:border-[#6544b7]/70 hover:bg-[#261a45]/60 hover:text-white active:scale-[0.98] cursor-pointer ${className}`}
-    >
-      {stepLabel && (
-        <span className="rounded-full bg-[#3b286b]/90 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-tight text-white">
-          {stepLabel}
-        </span>
-      )}
-      <Terminal className="h-3.5 w-3.5 text-[#c4b1f8]" aria-hidden="true" />
-      <span translate="no">$ {command}</span>
-      {copied ? (
-        <Check className="h-3.5 w-3.5 text-[#c4b1f8]" aria-hidden="true" />
-      ) : (
-        <Copy className="h-3.5 w-3.5 text-white/50" aria-hidden="true" />
-      )}
-      <span className="sr-only" aria-live="polite">
-        {copied ? `${command} copied` : ''}
-      </span>
-    </button>
-  );
-};

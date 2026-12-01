@@ -115,7 +115,7 @@ export const ConsoleShowcase: React.FC<ConsoleShowcaseProps> = ({ introReady, sk
                       C:\
                     </span>
                     <span translate="no" className="truncate font-mono text-[10.5px]">
-                      Command Prompt - npx filum start
+                      Command Prompt - filum console
                     </span>
                     <X className="ml-1 h-3 w-3 text-white/40" aria-hidden="true" />
                   </div>
@@ -142,7 +142,7 @@ export const ConsoleShowcase: React.FC<ConsoleShowcaseProps> = ({ introReady, sk
                   <span className="text-white/50">C:\Users\alex&gt;</span>cd /d &quot;C:\Users\alex\projects&quot;
                 </div>
                 <div className="mt-1 text-white/95">
-                  <span className="text-white/50">C:\Users\alex\projects&gt;</span>npx filum start
+                  <span className="text-white/50">C:\Users\alex\projects&gt;</span>filum start
                 </div>
 
                 {/* Iconic FILUM Pixel-Block Gradient Banner */}

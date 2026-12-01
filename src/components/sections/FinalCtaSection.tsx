@@ -1,8 +1,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
-import { CopyCommandChip, FilumActionButton } from '../ui/Primitives';
+import { FilumActionButton } from '../ui/Primitives';
 import { EASE_CINEMATIC, GlassReveal, MagneticButton, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
+
+const RELEASES_URL = 'https://github.com/gosinbun/filum-app/releases';
 
 export const FinalCtaSection: React.FC = () => {
   return (
@@ -33,7 +35,8 @@ export const FinalCtaSection: React.FC = () => {
 
           <SweepReveal direction="up" delay={0.32} duration={0.76} className="mx-auto mt-6 max-w-md">
             <p className="text-sm leading-[1.6] text-white/65">
-              Install the Windows host and Android companion together to stay connected to your codebase from anywhere.
+              Download the Windows daemon executable and Android companion together to stay connected to your codebase
+              from anywhere.
             </p>
           </SweepReveal>
 
@@ -46,7 +49,13 @@ export const FinalCtaSection: React.FC = () => {
           >
             <div className="inline-flex flex-col items-center gap-2.5 sm:flex-row">
               <MagneticButton strength={0.28} maxOffset={10}>
-                <CopyCommandChip stepLabel="1 · PC" command="npx filum setup" />
+                <FilumActionButton
+                  stepLabel="1 · Windows"
+                  label="Get Daemon (.exe)"
+                  href={RELEASES_URL}
+                  variant="glass"
+                  icon="download"
+                />
               </MagneticButton>
               <span
                 aria-hidden="true"
@@ -57,20 +66,22 @@ export const FinalCtaSection: React.FC = () => {
               <MagneticButton strength={0.28} maxOffset={10}>
                 <FilumActionButton
                   stepLabel="2 · Android"
-                  label="Get Android App"
-                  href="https://github.com/gosinbun/filum-app/releases"
+                  label="Get Android (.apk)"
+                  href={RELEASES_URL}
+                  variant="primary"
+                  icon="android"
                 />
               </MagneticButton>
             </div>
 
             <MagneticButton strength={0.22} maxOffset={8}>
               <a
-                href="https://github.com/gosinbun/filum-app"
+                href={RELEASES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white"
               >
-                <span>View Releases on GitHub</span>
+                <span>View all GitHub Releases</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </MagneticButton>

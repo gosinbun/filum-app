@@ -57,5 +57,5 @@ Borderless dark ambient violet showcase built on `#0f0f0f` → `#261a45` → `#3
 - **Two-Stage Section Transitions (`SectionTransition` + `SweepReveal` / `GlassReveal`)**:
   - Soft depth-of-field scroll blur transition (`blur(11px) -> none -> blur(9px)`) across seamless violet mist bridges between sections, followed by crisp masked scroll reveals inside each section.
 - **Paired Setup & Tactile Controls**:
-  - Unified two-step setup dock (`1 · PC` `$ npx filum setup` `+` `2 · Android` `Get Android App`) wrapped in spring-driven `<MagneticButton>` hover attraction.
+  - Unified two-step setup dock (`1 · Windows` `Get Daemon (.exe)` `+` `2 · Android` `Get Android (.apk)`) wrapped in spring-driven `<MagneticButton>` hover attraction, pointing to `https://github.com/gosinbun/filum-app/releases`.
   - Fine-pointer **Cursor Spotlight** (`#6544b7` radial glow), **Custom Desktop Cursor** (`/cursor-asset.png` anchored at exact tip `(5, 2)`), and bottom-right magnetic **Back to Top** button.
