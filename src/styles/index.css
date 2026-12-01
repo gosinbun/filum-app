@@ -1,0 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #6544b7;
+  --color-ambient-void: #0f0f0f;
+  --color-ambient-deep: #261a45;
+  --color-ambient-mid: #3b286b;
+  --color-ambient-glow: #6544b7;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background-color: #0f0f0f;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+
+    html.filum-custom-cursor,
+    html.filum-custom-cursor * {
+      cursor: none !important;
+    }
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #6544b7;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f0f0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(101, 68, 183, 0.32);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(101, 68, 183, 0.55);
+}
+
+.phone-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+
+.phone-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+/* Liquid-glass card treatment */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.02);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(10px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(101, 68, 183, 0.16) 24%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(101, 68, 183, 0.16) 80%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Signature Filum Carbon contour waves for mobile preview */
+.filament-waves-surface {
+  background-color: #18181B;
+  background-image: url("data:image/svg+xml,%3Csvg width='400' height='220' viewBox='0 0 400 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1.2'%3E%3Cpath d='M-40 180 C 60 110, 140 210, 260 120 C 340 60, 390 140, 440 90'/%3E%3Cpath d='M-40 165 C 65 95, 145 195, 265 105 C 345 45, 395 125, 440 75'/%3E%3Cpath d='M-40 150 C 70 80, 150 180, 270 90 C 350 30, 400 110, 440 60'/%3E%3Cpath d='M-40 135 C 75 65, 155 165, 275 75 C 355 15, 405 95, 440 45'/%3E%3Cpath d='M-40 120 C 80 50, 160 150, 280 60 C 360 0, 410 80, 440 30'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

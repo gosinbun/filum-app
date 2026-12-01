@@ -1,0 +1,93 @@
+import React from 'react';
+import { motion } from 'motion/react';
+import { ChevronRight } from 'lucide-react';
+import { CopyCommandChip, FilumActionButton } from '../ui/Primitives';
+import { EASE_CINEMATIC, GlassReveal, MagneticButton, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
+
+export const FinalCtaSection: React.FC = () => {
+  return (
+    <section id="cta" className="relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-32">
+      <GlassReveal
+        duration={0.85}
+        y={32}
+        className="liquid-glass relative overflow-hidden rounded-3xl px-8 py-16 text-center md:py-24"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              'radial-gradient(620px circle at 50% 0%, rgba(101, 68, 183, 0.32), rgba(38, 26, 69, 0.14) 50%, transparent 72%)',
+          }}
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10">
+          <h2 className="text-4xl font-semibold tracking-tight leading-[1.02] text-white md:text-6xl">
+            <SweepReveal direction="left" delay={0.08} duration={0.82} className="block">
+              Leave the desk.
+            </SweepReveal>
+            <SweepReveal direction="left" delay={0.2} duration={0.88} className="block">
+              Keep the momentum.
+            </SweepReveal>
+          </h2>
+
+          <SweepReveal direction="up" delay={0.32} duration={0.76} className="mx-auto mt-6 max-w-md">
+            <p className="text-sm leading-[1.6] text-white/65">
+              Install the Windows host and Android companion together to stay connected to your codebase from anywhere.
+            </p>
+          </SweepReveal>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REVEAL_VIEWPORT}
+            transition={{ duration: 0.72, delay: 0.42, ease: EASE_CINEMATIC }}
+            className="mt-8 flex flex-col items-center gap-4"
+          >
+            <div className="inline-flex flex-col items-center gap-2.5 sm:flex-row">
+              <MagneticButton strength={0.28} maxOffset={10}>
+                <CopyCommandChip stepLabel="1 · PC" command="npx filum setup" />
+              </MagneticButton>
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#261a45]/80 text-xs font-semibold text-white/75"
+              >
+                +
+              </span>
+              <MagneticButton strength={0.28} maxOffset={10}>
+                <FilumActionButton
+                  stepLabel="2 · Android"
+                  label="Get Android App"
+                  href="https://github.com/gosinbun/filum-app/releases"
+                />
+              </MagneticButton>
+            </div>
+
+            <MagneticButton strength={0.22} maxOffset={8}>
+              <a
+                href="https://github.com/gosinbun/filum-app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white"
+              >
+                <span>View Releases on GitHub</span>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </MagneticButton>
+          </motion.div>
+        </div>
+      </GlassReveal>
+
+      <motion.footer
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={REVEAL_VIEWPORT}
+        transition={{ duration: 0.65, delay: 0.12, ease: EASE_CINEMATIC }}
+        className="mt-12 flex flex-wrap items-center justify-between gap-4 pt-4 text-xs text-white/45"
+      >
+        <span>© 2026 Filum · Open-Source MIT License</span>
+        <span>Runs locally on Windows · Android</span>
+      </motion.footer>
+    </section>
+  );
+};
