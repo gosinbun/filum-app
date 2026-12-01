@@ -6,8 +6,8 @@ Official landing page and release hub for **Filum**, a local-first remote consol
 
 Filum requires both parts installed together from [GitHub Releases](https://github.com/gosinbun/filum-app/releases):
 
-1. **Windows PC Host Daemon** — Download and launch `filum-daemon.exe` on Windows.
-2. **Android Companion App** — Download and install the latest `.apk` on Android, then sign in with the same GitHub account.
+1. **Windows PC Host Daemon** — Download and launch [`Filum-Setup.exe`](https://github.com/gosinbun/filum-app/releases/latest/download/Filum-Setup.exe) on Windows.
+2. **Android Companion App** — Download and install [`Filum.apk`](https://github.com/gosinbun/filum-app/releases/latest/download/Filum.apk) on Android, then sign in with the same GitHub account.
 
 ## Local Development (Landing Page)
 

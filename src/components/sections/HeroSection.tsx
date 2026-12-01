@@ -1,9 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { FilumActionButton, SectionEyebrow } from '../ui/Primitives';
+import {
+  ANDROID_DOWNLOAD_URL,
+  FilumActionButton,
+  SectionEyebrow,
+  WINDOWS_DOWNLOAD_URL,
+} from '../ui/Primitives';
 import { EASE_CINEMATIC, MagneticButton, SweepReveal } from '../ui/MotionPrimitives';
-
-const RELEASES_URL = 'https://github.com/gosinbun/filum-app/releases';
 
 interface HeroSectionProps {
   introReady: boolean;
@@ -67,7 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
         </p>
       </SweepReveal>
 
-      {/* Unified Two-Step Download Dock (clearly requires BOTH Windows .exe + Android .apk) */}
+      {/* Unified Two-Step Direct Download Dock (both pure crisp white, immediate download) */}
       <motion.div
         initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
         animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
@@ -87,8 +90,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
             <FilumActionButton
               stepLabel="1 · Windows"
               label="Get Daemon (.exe)"
-              href={RELEASES_URL}
-              variant="glass"
+              href={WINDOWS_DOWNLOAD_URL}
+              download="Filum-Setup.exe"
+              variant="primary"
               icon="download"
             />
           </MagneticButton>
@@ -104,7 +108,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
             <FilumActionButton
               stepLabel="2 · Android"
               label="Get Android (.apk)"
-              href={RELEASES_URL}
+              href={ANDROID_DOWNLOAD_URL}
+              download="Filum.apk"
               variant="primary"
               icon="android"
             />

@@ -5,6 +5,12 @@ import { EASE_CINEMATIC } from './MotionPrimitives';
 
 export type IntroPhase = 'pop' | 'reveal' | 'dock' | 'ready';
 
+export const RELEASES_PAGE_URL = 'https://github.com/gosinbun/filum-app/releases';
+export const WINDOWS_DOWNLOAD_URL =
+  'https://github.com/gosinbun/filum-app/releases/latest/download/Filum-Setup.exe';
+export const ANDROID_DOWNLOAD_URL =
+  'https://github.com/gosinbun/filum-app/releases/latest/download/Filum.apk';
+
 /** Official Filum Twin-Wave Monolith mark (assets/brand/filum-symbol.svg) */
 export const FilumLogoMark: React.FC<{ className?: string; tight?: boolean }> = ({
   className = 'w-8 h-8',
@@ -102,6 +108,7 @@ interface FilumActionButtonProps {
   label?: string;
   stepLabel?: string;
   href?: string;
+  download?: string | boolean;
   full?: boolean;
   compact?: boolean;
   variant?: 'primary' | 'glass';
@@ -113,6 +120,7 @@ export const FilumActionButton: React.FC<FilumActionButtonProps> = ({
   label = 'Get Android (.apk)',
   stepLabel,
   href = '#setup',
+  download,
   full = false,
   compact = false,
   variant = 'primary',
@@ -162,10 +170,11 @@ export const FilumActionButton: React.FC<FilumActionButtonProps> = ({
     );
   }
 
-  const isExternal = href.startsWith('http');
+  const isExternal = href.startsWith('http') && !download;
   return (
     <a
       href={href}
+      download={download === true ? '' : download || undefined}
       target={isExternal ? '_blank' : undefined}
       rel={isExternal ? 'noopener noreferrer' : undefined}
       className={classes}

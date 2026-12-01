@@ -1,17 +1,20 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ChevronRight, Download, Smartphone, Terminal, Unplug } from 'lucide-react';
-import { SectionEyebrow } from '../ui/Primitives';
+import {
+  ANDROID_DOWNLOAD_URL,
+  RELEASES_PAGE_URL,
+  SectionEyebrow,
+  WINDOWS_DOWNLOAD_URL,
+} from '../ui/Primitives';
 import { EASE_CINEMATIC, MagneticButton, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
-
-const RELEASES_URL = 'https://github.com/gosinbun/filum-app/releases';
 
 export const SetupStepsSection: React.FC = () => {
   return (
     <section id="setup" className="relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-28">
       <div className="mb-12 max-w-xl">
         <SweepReveal direction="left" duration={0.7}>
-          <SectionEyebrow label="Setup" tag="GitHub Releases · MIT" />
+          <SectionEyebrow label="Setup" tag="Direct Download · MIT" />
         </SweepReveal>
 
         <h2 className="mt-5 text-3xl font-semibold tracking-tight leading-[1.04] text-white md:text-5xl">
@@ -43,23 +46,22 @@ export const SetupStepsSection: React.FC = () => {
               Download the Windows daemon
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-white/60">
-              Grab{' '}
+              Download and run{' '}
               <code translate="no" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/85">
-                filum-daemon.exe
+                Filum-Setup.exe
               </code>{' '}
-              from GitHub Releases, launch it on Windows, pick your workspace folder, and verify GitHub.
+              on Windows, choose your workspace folder, and verify your GitHub account.
             </p>
           </div>
 
           <div className="mt-6">
             <MagneticButton strength={0.24} maxOffset={8} className="w-full">
               <a
-                href={RELEASES_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 py-3 text-sm font-medium text-white transition-all hover:border-[#6544b7] hover:bg-[#261a45]/65"
+                href={WINDOWS_DOWNLOAD_URL}
+                download="Filum-Setup.exe"
+                className="group flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition-all hover:bg-white/92 hover:shadow-[0_10px_28px_-8px_rgba(101,68,183,0.55)]"
               >
-                <Download className="h-4 w-4 text-[#c4b1f8]" aria-hidden="true" />
+                <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Download Windows (.exe)</span>
                 <ChevronRight
                   className="h-4 w-4 transition-transform group-hover:translate-x-[1.5px]"
@@ -87,17 +89,19 @@ export const SetupStepsSection: React.FC = () => {
               Install the Android app
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-white/60">
-              Download the Android APK from the same GitHub Releases page and sign in with the same GitHub account you
-              verified on Windows.
+              Download{' '}
+              <code translate="no" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/85">
+                Filum.apk
+              </code>{' '}
+              on your Android phone and sign in with the same GitHub account you verified on Windows.
             </p>
           </div>
 
           <div className="mt-6">
             <MagneticButton strength={0.24} maxOffset={8} className="w-full">
               <a
-                href={RELEASES_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={ANDROID_DOWNLOAD_URL}
+                download="Filum.apk"
                 className="group flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-black transition-all hover:bg-white/92 hover:shadow-[0_10px_28px_-8px_rgba(101,68,183,0.55)]"
               >
                 <Smartphone className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +132,7 @@ export const SetupStepsSection: React.FC = () => {
               Code anywhere, stop anytime
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-white/60">
-              Your phone connects straight to your active host. Close the window or press{' '}
+              Your phone connects straight to your active host. Close the tray host or press{' '}
               <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/85">Ctrl+C</kbd>{' '}
               anytime to end access immediately.
             </p>
@@ -137,12 +141,12 @@ export const SetupStepsSection: React.FC = () => {
           <div className="mt-6">
             <MagneticButton strength={0.24} maxOffset={8} className="w-full">
               <a
-                href={RELEASES_URL}
+                href={RELEASES_PAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-medium text-white transition-colors hover:border-[#6544b7] hover:bg-[#261a45]/60"
               >
-                <span>View GitHub Releases</span>
+                <span>View Release Notes</span>
                 <ChevronRight
                   className="h-4 w-4 transition-transform group-hover:translate-x-[1.5px]"
                   aria-hidden="true"

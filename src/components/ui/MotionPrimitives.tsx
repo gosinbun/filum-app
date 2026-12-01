@@ -143,9 +143,9 @@ interface SectionTransitionProps {
 }
 
 /**
- * Scroll-driven depth-of-field blur transition between sections:
- * Sections softly blur out as you leave them and come into focus out of a soft blur
- * as you enter the next section, before inner scroll-reveal sweeps complete.
+ * Viewport-edge depth-of-field blur transition between sections:
+ * Uses separate entrance (bottom 26% edge) and exit (top 26% edge) scroll observers so a section
+ * is ALWAYS razor-sharp (filter: none, opacity: 1) while in the active reading zone, regardless of height.
  */
 export const SectionTransition: React.FC<SectionTransitionProps> = ({
   children,
@@ -157,52 +157,39 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({
+  const { scrollYProgress: enterRaw } = useScroll({
     target: ref,
-    offset: ['start end', 'end start'],
+    offset: ['start end', 'start 0.72'],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 30,
-    mass: 0.4,
+  const { scrollYProgress: exitRaw } = useScroll({
+    target: ref,
+    offset: ['end 0.28', 'end start'],
   });
 
-  const filter = useTransform(smoothProgress, (p) => {
+  const enter = useSpring(enterRaw, { stiffness: 200, damping: 32, mass: 0.3 });
+  const exit = useSpring(exitRaw, { stiffness: 200, damping: 32, mass: 0.3 });
+
+  const filter = useTransform([enter, exit], ([en, ex]: number[]) => {
     if (prefersReduced) return 'none';
-    let blurPx = 0;
-    if (blurIn && p < 0.2) {
-      const t = 1 - Math.max(0, p) / 0.2;
-      blurPx = Math.max(blurPx, t * t * 11);
-    }
-    if (blurOut && p > 0.8) {
-      const t = (Math.min(1, p) - 0.8) / 0.2;
-      blurPx = Math.max(blurPx, t * t * 9);
-    }
-    return blurPx < 0.2 ? 'none' : `blur(${blurPx.toFixed(2)}px)`;
+    const inBlur = blurIn ? Math.pow(1 - Math.max(0, Math.min(1, en)), 2) * 9 : 0;
+    const outBlur = blurOut ? Math.pow(Math.max(0, Math.min(1, ex)), 2) * 8 : 0;
+    const px = Math.max(inBlur, outBlur);
+    return px < 0.25 ? 'none' : `blur(${px.toFixed(2)}px)`;
   });
 
-  const opacity = useTransform(smoothProgress, (p) => {
+  const opacity = useTransform([enter, exit], ([en, ex]: number[]) => {
     if (prefersReduced) return 1;
-    let alpha = 1;
-    if (blurIn && p < 0.18) {
-      alpha = Math.min(alpha, 0.35 + (Math.max(0, p) / 0.18) * 0.65);
-    }
-    if (blurOut && p > 0.82) {
-      alpha = Math.min(alpha, 1 - ((Math.min(1, p) - 0.82) / 0.18) * 0.52);
-    }
-    return alpha;
+    const inAlpha = blurIn ? 0.38 + Math.max(0, Math.min(1, en)) * 0.62 : 1;
+    const outAlpha = blurOut ? 1 - Math.max(0, Math.min(1, ex)) * 0.5 : 1;
+    return Math.min(inAlpha, outAlpha);
   });
 
-  const y = useTransform(smoothProgress, (p) => {
+  const y = useTransform([enter, exit], ([en, ex]: number[]) => {
     if (prefersReduced) return 0;
-    if (blurIn && p < 0.18) {
-      return (1 - Math.max(0, p) / 0.18) * 24;
-    }
-    if (blurOut && p > 0.82) {
-      return -((Math.min(1, p) - 0.82) / 0.18) * 16;
-    }
-    return 0;
+    const inY = blurIn ? (1 - Math.max(0, Math.min(1, en))) * 18 : 0;
+    const outY = blurOut ? -Math.max(0, Math.min(1, ex)) * 12 : 0;
+    return inY + outY;
   });
 
   return (
@@ -218,9 +205,7 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
         />
       )}
 
-      <motion.div
-        style={prefersReduced ? undefined : { filter, opacity, y }}
-      >
+      <motion.div style={prefersReduced ? undefined : { filter, opacity, y }}>
         {children}
       </motion.div>
     </div>

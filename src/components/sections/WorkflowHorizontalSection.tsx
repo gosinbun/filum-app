@@ -21,9 +21,9 @@ import { SectionEyebrow } from '../ui/Primitives';
 /**
  * Section 3: Pinned Vertical-to-Horizontal Scroll Deck matching the user's wireframe:
  * - Header block ([ Text ]) anchored top-left
- * - Single horizontal row of wide glassmorphism cards directly underneath
- * - Scrolling vertically locks the viewport and glides cards horizontally until the final card
- *   reaches the end, then releases smoothly to Section 4.
+ * - Horizontal glassmorphism cards flush with the heading left edge (left side hard-clipped at x=0
+ *   so scrolling cards never bleed past the heading left boundary, while entering cleanly from the right)
+ * - Split entrance/exit blur observers guarantee razor-sharp focus throughout the entire pinned runway.
  */
 export const WorkflowHorizontalSection: React.FC = () => {
   const runwayRef = useRef<HTMLElement>(null);
@@ -58,14 +58,26 @@ export const WorkflowHorizontalSection: React.FC = () => {
     };
   }, []);
 
-  // Re-measure once web fonts finish loading so widths are exact
   useEffect(() => {
     document.fonts?.ready?.then(measureRail).catch(() => {});
   }, []);
 
+  // Horizontal scroll progress while pinned inside the runway
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end'],
+  });
+
+  // Separate entrance & exit observers so the section is ALWAYS razor-sharp (blur: none)
+  // before pinning starts and throughout the entire pinned horizontal travel!
+  const { scrollYProgress: enterRaw } = useScroll({
+    target: runwayRef,
+    offset: ['start end', 'start 0.62'],
+  });
+
+  const { scrollYProgress: exitRaw } = useScroll({
+    target: runwayRef,
+    offset: ['end 0.38', 'end start'],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
@@ -73,30 +85,29 @@ export const WorkflowHorizontalSection: React.FC = () => {
     damping: 26,
     mass: 0.38,
   });
+  const enterSmooth = useSpring(enterRaw, { stiffness: 200, damping: 32, mass: 0.3 });
+  const exitSmooth = useSpring(exitRaw, { stiffness: 200, damping: 32, mass: 0.3 });
 
-  // Keep a small breathing cushion at start (0..0.05) and end (0.94..1.0)
-  // so Card 1 settles visibly before moving and Card 4 rests cleanly before unlocking downward scroll.
-  const x = useTransform(smoothProgress, [0.05, 0.94], [0, -maxTranslate]);
-  const progressBarScale = useTransform(smoothProgress, [0.05, 0.94], [0.25, 1]);
+  const x = useTransform(smoothProgress, [0.04, 0.94], [0, -maxTranslate]);
+  const progressBarScale = useTransform(smoothProgress, [0.04, 0.94], [0.25, 1]);
 
-  // Subtle depth-of-field blur ONLY on the inner sticky stage at the very start/end of the runway
-  const stageFilter = useTransform(smoothProgress, (p) => {
+  const stageFilter = useTransform([enterSmooth, exitSmooth], ([en, ex]: number[]) => {
     if (prefersReduced) return 'none';
-    if (p < 0.04) {
-      const t = 1 - Math.max(0, p) / 0.04;
-      const px = t * t * 7;
-      return px < 0.2 ? 'none' : `blur(${px.toFixed(2)}px)`;
-    }
-    if (p > 0.96) {
-      const t = (Math.min(1, p) - 0.96) / 0.04;
-      const px = t * t * 7;
-      return px < 0.2 ? 'none' : `blur(${px.toFixed(2)}px)`;
-    }
-    return 'none';
+    const inBlur = Math.pow(1 - Math.max(0, Math.min(1, en)), 2) * 9;
+    const outBlur = Math.pow(Math.max(0, Math.min(1, ex)), 2) * 8;
+    const px = Math.max(inBlur, outBlur);
+    return px < 0.25 ? 'none' : `blur(${px.toFixed(2)}px)`;
+  });
+
+  const stageOpacity = useTransform([enterSmooth, exitSmooth], ([en, ex]: number[]) => {
+    if (prefersReduced) return 1;
+    const inAlpha = 0.4 + Math.max(0, Math.min(1, en)) * 0.6;
+    const outAlpha = 1 - Math.max(0, Math.min(1, ex)) * 0.5;
+    return Math.min(inAlpha, outAlpha);
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const clamped = Math.max(0, Math.min(0.999, (latest - 0.05) / 0.89));
+    const clamped = Math.max(0, Math.min(0.999, (latest - 0.04) / 0.9));
     setActiveCard(Math.min(3, Math.floor(clamped * 4)));
   });
 
@@ -129,7 +140,7 @@ export const WorkflowHorizontalSection: React.FC = () => {
         }
       >
         <motion.div
-          style={prefersReduced ? undefined : { filter: stageFilter }}
+          style={prefersReduced ? undefined : { filter: stageFilter, opacity: stageOpacity }}
           className="mx-auto w-full max-w-6xl px-6"
         >
           {/* Top-Left [ Text ] Block matching user's wireframe */}
@@ -160,13 +171,18 @@ export const WorkflowHorizontalSection: React.FC = () => {
             )}
           </div>
 
-          {/* Horizontal Card Viewport + Sliding Track */}
+          {/*
+            Horizontal Card Viewport:
+            clip-path: inset(-16px -100vw -16px 0px) clips strictly at the left edge (x=0,
+            flush with the heading above) while allowing cards to enter naturally from the right!
+          */}
           <div
             ref={viewportRef}
-            className={
+            className={prefersReduced ? 'overflow-x-auto pb-4' : 'relative'}
+            style={
               prefersReduced
-                ? 'overflow-x-auto pb-4'
-                : 'overflow-visible'
+                ? undefined
+                : { clipPath: 'inset(-16px -100vw -16px 0px)' }
             }
           >
             <motion.div

@@ -1,10 +1,13 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
-import { FilumActionButton } from '../ui/Primitives';
+import {
+  ANDROID_DOWNLOAD_URL,
+  FilumActionButton,
+  RELEASES_PAGE_URL,
+  WINDOWS_DOWNLOAD_URL,
+} from '../ui/Primitives';
 import { EASE_CINEMATIC, GlassReveal, MagneticButton, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
-
-const RELEASES_URL = 'https://github.com/gosinbun/filum-app/releases';
 
 export const FinalCtaSection: React.FC = () => {
   return (
@@ -35,7 +38,7 @@ export const FinalCtaSection: React.FC = () => {
 
           <SweepReveal direction="up" delay={0.32} duration={0.76} className="mx-auto mt-6 max-w-md">
             <p className="text-sm leading-[1.6] text-white/65">
-              Download the Windows daemon executable and Android companion together to stay connected to your codebase
+              Download the Windows daemon installer and Android companion together to stay connected to your codebase
               from anywhere.
             </p>
           </SweepReveal>
@@ -52,8 +55,9 @@ export const FinalCtaSection: React.FC = () => {
                 <FilumActionButton
                   stepLabel="1 · Windows"
                   label="Get Daemon (.exe)"
-                  href={RELEASES_URL}
-                  variant="glass"
+                  href={WINDOWS_DOWNLOAD_URL}
+                  download="Filum-Setup.exe"
+                  variant="primary"
                   icon="download"
                 />
               </MagneticButton>
@@ -67,7 +71,8 @@ export const FinalCtaSection: React.FC = () => {
                 <FilumActionButton
                   stepLabel="2 · Android"
                   label="Get Android (.apk)"
-                  href={RELEASES_URL}
+                  href={ANDROID_DOWNLOAD_URL}
+                  download="Filum.apk"
                   variant="primary"
                   icon="android"
                 />
@@ -76,12 +81,12 @@ export const FinalCtaSection: React.FC = () => {
 
             <MagneticButton strength={0.22} maxOffset={8}>
               <a
-                href={RELEASES_URL}
+                href={RELEASES_PAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white"
               >
-                <span>View all GitHub Releases</span>
+                <span>View Release Notes on GitHub</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </MagneticButton>
