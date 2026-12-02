@@ -573,28 +573,28 @@ function computePixelPose(p: number, landingY: number) {
     opacity = enter * handoffFade;
   }
 
-  // Default held pose inside studio hand: y = -0.44 (CSS +44px), scale = 0.87
+  // Default held pose inside studio hand at 90% desktop proportion: y = -0.48 (CSS +48px), scale = 0.78
   let x = 0;
-  let y = -0.44;
+  let y = -0.48;
   let z = 0;
   let rotX = 0;
   let rotY = 0;
   let rotZ = 0;
-  let scale = 0.87;
+  let scale = 0.78;
 
   if (p < 0.34) {
     // Emerges heroically from inside the monitor into the reaching open hand
     const t = easeOutCubic((p - 0.165) / (0.33 - 0.165));
     const rem = 1 - t;
-    x = 0.42 * rem * Math.sin(t * Math.PI * 0.85);
-    y = -0.44 + 0.92 * rem * rem;
-    z = -2.6 * rem * rem;
+    x = 0.38 * rem * Math.sin(t * Math.PI * 0.85);
+    y = -0.48 + 0.84 * rem * rem;
+    z = -2.4 * rem * rem;
     rotY = -0.76 * rem;
     rotX = 0.25 * rem;
     rotZ = 0.15 * rem;
-    scale = 0.72 + 0.15 * t;
+    scale = 0.65 + 0.13 * t;
   } else if (p >= 0.505) {
-    // STAY-IN-CENTER 360° 3D GRAVITY FALL CONVERGING SEAMLESSLY ONTO SECTION 2 (`landingY`, scale 1.00)!
+    // STAY-IN-CENTER 360° 3D GRAVITY FALL CONVERGING SEAMLESSLY ONTO SECTION 2 (`landingY`, scale 0.90)!
     const u = clamp((p - 0.505) / (0.98 - 0.505), 0, 1);
 
     // Full fluid 360° yaw spin showing Moonstone matte backplate + iconic horizontal pill camera bar,
@@ -608,24 +608,22 @@ function computePixelPose(p: number, landingY: number) {
     rotZ = -0.28 * Math.sin(u * Math.PI * 2.0) * damp;
 
     // Gentle S-curve horizontal sway returning dead-center (x = 0) for landing
-    x = -0.52 * Math.sin(u * Math.PI * 2.0) * (1 - smoothstep(0.62, 0.96, u));
+    x = -0.48 * Math.sin(u * Math.PI * 2.0) * (1 - smoothstep(0.62, 0.96, u));
 
     // Swoops closer toward viewer right as the Moonstone camera bar passes center (u ≈ 0.48), returns to z = 0
-    z = 0.86 * Math.sin(u * Math.PI) * (1 - smoothstep(0.75, 0.98, u));
+    z = 0.78 * Math.sin(u * Math.PI) * (1 - smoothstep(0.75, 0.98, u));
 
     // VERTICAL CENTER LOCK: NEVER falls off bottom of screen!
-    // Gently dips as it leaves hand, floats right near screen center (y ≈ 0) while camera tracks fall,
-    // then smoothly glides onto Section 2's exact measured `landingY` as Section 2 rises up beneath it!
     const toCenter = easeInOutSine(clamp(u / 0.28, 0, 1));
     const toLanding = easeInOutSine(clamp((u - 0.68) / 0.3, 0, 1));
-    const baseY = -0.44 * (1 - toCenter) + 0.04 * toCenter;
-    const gravityBob = -0.26 * Math.sin(u * Math.PI * 2.0) * damp;
+    const baseY = -0.48 * (1 - toCenter) + 0.04 * toCenter;
+    const gravityBob = -0.24 * Math.sin(u * Math.PI * 2.0) * damp;
     y = baseY * (1 - toLanding) + landingY * toLanding + gravityBob * (1 - toLanding);
 
-    // Smoothly grows from held scale (0.87) -> exact Section 2 interactive 2D scale (1.00)
+    // Smoothly grows from held scale (0.78) -> exact Section 2 interactive 2D scale (0.90)
     const scaleToLanding = smoothstep(0.7, 0.97, u);
-    const midScale = 0.87 - 0.04 * Math.sin(u * Math.PI);
-    scale = midScale * (1 - scaleToLanding) + 1.0 * scaleToLanding;
+    const midScale = 0.78 - 0.04 * Math.sin(u * Math.PI);
+    scale = midScale * (1 - scaleToLanding) + 0.9 * scaleToLanding;
   }
 
   return { x, y, z, rotX, rotY, rotZ, scale, opacity };

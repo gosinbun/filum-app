@@ -716,10 +716,10 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const heroTextY = useTransform(p, [0.19, 0.32, 0.44, 0.54], [52, 0, 0, -72]);
   const heroTextScale = useTransform(p, [0.19, 0.32], [0.93, 1]);
 
-  // --- ACT 2 -> 4: ORGANIC HAND ARC (Sweeps up empty from bottom-left -> catches & grips -> opens & recedes upward-left!) ---
-  const handGroupX = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [-96, -24, 0, 0, -14, -52]);
-  const handGroupY = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [540, 128, 44, 44, 16, -380]);
-  const handGroupScale = useTransform(p, [0.165, 0.285, 0.50, 0.68], [0.95, 0.87, 0.87, 0.76]);
+  // --- ACT 2 -> 4: ORGANIC HAND ARC (90% desktop proportion: scale 0.78, y = 48px) ---
+  const handGroupX = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [-86, -22, 0, 0, -13, -48]);
+  const handGroupY = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [490, 120, 48, 48, 18, -350]);
+  const handGroupScale = useTransform(p, [0.165, 0.285, 0.5, 0.68], [0.85, 0.78, 0.78, 0.68]);
   const handGroupRotate = useTransform(p, [0.165, 0.24, 0.285, 0.45, 0.55, 0.68], [-19, -5, 0, 0, -4, -12]);
 
   // Open Hand (hand-open.webp):
@@ -901,7 +901,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
                     }
                   >
                     <div
-                      className="hero-card-float liquid-glass flex h-[72px] w-[72px] flex-col items-center justify-center gap-1 rounded-[22px] xl:h-[82px] xl:w-[82px]"
+                      className="hero-card-float liquid-glass flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-1 rounded-[20px] xl:h-[5.1rem] xl:w-[5.1rem]"
                       style={
                         {
                           '--float-duration': card.floatDuration,
@@ -934,7 +934,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
                 opacity: monitorOpacity,
                 transformOrigin: '50% 42%',
               }}
-              className="w-full max-w-[min(760px,84vh)] will-change-transform"
+              className="w-full max-w-[min(680px,76vh)] will-change-transform"
             >
               <DesktopMonitorVisual />
             </m.div>
@@ -1164,8 +1164,8 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
               </span>
             </div>
 
-            <div ref={section2PhoneRef}>
-              <m.div style={{ opacity: section2PhoneOpacity }}>
+            <div ref={section2PhoneRef} className="flex h-[547px] w-[258px] items-start justify-center">
+              <m.div style={{ opacity: section2PhoneOpacity }} className="origin-top scale-[0.9]">
                 <FilumMobilePhone
                   activeTab={mobileTab}
                   onTabChange={setMobileTab}

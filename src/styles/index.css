@@ -21,6 +21,13 @@
     scroll-behavior: smooth;
   }
 
+  /* Match clean 90% editorial desktop proportions across all sections without breaking sticky/cursor/WebGL */
+  @media (min-width: 1024px) {
+    html {
+      font-size: 90%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
