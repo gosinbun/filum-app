@@ -1,15 +1,18 @@
 import React from 'react';
 import { m } from 'motion/react';
-import { ChevronRight, Download, Smartphone, Terminal, Unplug } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, Smartphone, Terminal } from 'lucide-react';
 import {
   ANDROID_DOWNLOAD_URL,
-  RELEASES_PAGE_URL,
   SectionEyebrow,
   WINDOWS_DOWNLOAD_URL,
 } from '../ui/Primitives';
 import { EASE_CINEMATIC, MagneticButton, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
 
-export const SetupStepsSection: React.FC = () => {
+interface SetupStepsSectionProps {
+  onOpenGuide: () => void;
+}
+
+export const SetupStepsSection: React.FC<SetupStepsSectionProps> = ({ onOpenGuide }) => {
   return (
     <section id="setup" className="relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-28">
       <div className="mb-12 max-w-xl">
@@ -115,7 +118,7 @@ export const SetupStepsSection: React.FC = () => {
           </div>
         </m.div>
 
-        {/* Step 03: Pair & Stop Anytime */}
+        {/* Step 03: Desktop Setup Guide (navigates to /guide) */}
         <m.div
           initial={{ opacity: 0, y: 28, scale: 0.985 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -126,27 +129,30 @@ export const SetupStepsSection: React.FC = () => {
           <div>
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-semibold text-[#c4b1f8]">03</span>
-              <Unplug className="h-4 w-4 text-white/45" aria-hidden="true" />
+              <BookOpen className="h-4 w-4 text-white/45" aria-hidden="true" />
             </div>
             <h3 className="mt-5 text-xl font-semibold tracking-tight text-white">
-              Code anywhere, stop anytime
+              Desktop setup guide
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-white/60">
-              Your phone connects straight to your active host. Close the tray host or press{' '}
-              <kbd className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/85">Ctrl+C</kbd>{' '}
-              anytime to end access immediately.
+              Need a step-by-step walkthrough? Follow our desktop guide to install the daemon, configure your workspace,
+              and pair with Android in minutes.
             </p>
           </div>
 
           <div className="mt-6">
             <MagneticButton strength={0.24} maxOffset={8} className="w-full">
               <a
-                href={RELEASES_PAGE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/guide"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    onOpenGuide();
+                  }
+                }}
                 className="group flex w-full items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-medium text-white transition-colors hover:border-[#6544b7] hover:bg-[#261a45]/60"
               >
-                <span>View Release Notes</span>
+                <span>Open Setup Guide</span>
                 <ChevronRight
                   className="h-4 w-4 transition-transform group-hover:translate-x-[1.5px]"
                   aria-hidden="true"
