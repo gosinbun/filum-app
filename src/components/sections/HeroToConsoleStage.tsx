@@ -1,7 +1,6 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   m,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -608,11 +607,12 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const [liveEvents, setLiveEvents] = useState<string[]>([
     'Connected to Android companion · WORKSTATION-01',
   ]);
-  const [handPhoneInteractive, setHandPhoneInteractive] = useState(false);
 
   const runwayRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const section2Ref = useRef<HTMLElement>(null);
-  const handPhoneInteractiveRef = useRef(false);
+  const section2PhoneRef = useRef<HTMLDivElement>(null);
+  const landingYRef = useRef<number>(0.18);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -622,7 +622,50 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Warm-preload the lazy Three.js 3D phone chunk right after initial paint on desktop
+  // Measure the EXACT vertical landing coordinate of Section 2's 2D phone slot when p = 1.00
+  const measureLandingY = useCallback(() => {
+    const stage = stageRef.current;
+    const sec2 = section2Ref.current;
+    const slot = section2PhoneRef.current;
+    if (!stage || !sec2 || !slot) return;
+
+    let slotTop = 0;
+    let curr: HTMLElement | null = slot;
+    let reached = false;
+    while (curr && curr !== sec2) {
+      slotTop += curr.offsetTop;
+      const next = curr.offsetParent as HTMLElement | null;
+      if (next === sec2) {
+        reached = true;
+        break;
+      }
+      curr = next;
+    }
+    if (!reached) {
+      slotTop = slot.getBoundingClientRect().top - sec2.getBoundingClientRect().top;
+    }
+
+    const slotCenterFromSec2Top = slotTop + slot.offsetHeight / 2;
+    const stageH = stage.offsetHeight;
+    const offsetFromStageCenterPx = slotCenterFromSec2Top - stageH / 2;
+    landingYRef.current = -offsetFromStageCenterPx / 100;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isDesktop || prefersReduced) return;
+    measureLandingY();
+    const ro = new ResizeObserver(() => measureLandingY());
+    if (stageRef.current) ro.observe(stageRef.current);
+    if (section2Ref.current) ro.observe(section2Ref.current);
+    if (section2PhoneRef.current) ro.observe(section2PhoneRef.current);
+    window.addEventListener('resize', measureLandingY, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measureLandingY);
+    };
+  }, [isDesktop, prefersReduced, measureLandingY]);
+
+  // Warm-preload the lazy Three.js Google Pixel 10 Pro Moonstone chunk right after initial paint
   useEffect(() => {
     if (!isDesktop || prefersReduced) return;
     const id = window.setTimeout(() => {
@@ -643,10 +686,10 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     [pushEvent]
   );
 
-  // Part A Scroll Progress: 560vh sticky runway (Monitor Dive -> Reach & Grab -> Live Hold -> Release -> 360° 3D Fall)
+  // Unified 500vh sticky runway: p=0 at scrollY=0, p=1 EXACTLY when Section 2's top sits flush at 72px!
   const { scrollYProgress } = useScroll({
     target: runwayRef,
-    offset: ['start start', 'end end'],
+    offset: ['start 72px', 'end end'],
   });
 
   const p = useSpring(scrollYProgress, {
@@ -655,102 +698,74 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     mass: 0.28,
   });
 
-  // Part B Scroll Progress: Section 2 catch animation as the stacked card enters from below
-  const { scrollYProgress: catchRaw } = useScroll({
-    target: section2Ref,
-    offset: ['start end', 'start 22%'],
-  });
-
-  const catchP = useSpring(catchRaw, {
-    stiffness: 200,
-    damping: 27,
-    mass: 0.24,
-  });
-
-  // Live DOM Phone is ONLY clickable during the Stage 3 "firmly held in hand" window (0.34..0.47).
-  // During reach-grab (< 0.34) and 360° Three.js gravity tumble (> 0.47), it is non-interactive until caught in Section 2!
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const canInteract = latest >= 0.34 && latest <= 0.47;
-    if (canInteract !== handPhoneInteractiveRef.current) {
-      handPhoneInteractiveRef.current = canInteract;
-      setHandPhoneInteractive(canInteract);
-    }
-  });
-
-  // --- ACT 1: Forward Portal Dive INTO Windows 11 Monitor (0.00 -> 0.21) ---
-  const cueOpacity = useTransform(p, [0.0, 0.055], [1, 0]);
-  const monitorScale = useTransform(p, [0.008, 0.12, 0.21], [1, 2.35, 5.4]);
-  const monitorY = useTransform(p, [0.008, 0.21], [0, 72]);
-  const monitorOpacity = useTransform(p, [0.0, 0.15, 0.21], [1, 1, 0]);
-  const portalFlashOpacity = useTransform(p, [0.11, 0.17, 0.23], [0, 0.65, 0]);
+  // --- ACT 1: Forward Portal Dive INTO Windows 11 Monitor (0.00 -> 0.19) ---
+  const cueOpacity = useTransform(p, [0.0, 0.05], [1, 0]);
+  const monitorScale = useTransform(p, [0.008, 0.11, 0.19], [1, 2.35, 5.4]);
+  const monitorY = useTransform(p, [0.008, 0.19], [0, 72]);
+  const monitorOpacity = useTransform(p, [0.0, 0.14, 0.19], [1, 1, 0]);
+  const portalFlashOpacity = useTransform(p, [0.1, 0.155, 0.21], [0, 0.65, 0]);
 
   // 6 floating side feature cards rush radially PAST camera edges to sell forward 3D motion
-  const leftCardsFlyX = useTransform(p, [0.0, 0.16], [0, -440]);
-  const rightCardsFlyX = useTransform(p, [0.0, 0.16], [0, 440]);
-  const sideCardsScale = useTransform(p, [0.0, 0.16], [1, 1.58]);
-  const sideCardsOpacity = useTransform(p, [0.0, 0.12], [1, 0]);
+  const leftCardsFlyX = useTransform(p, [0.0, 0.15], [0, -440]);
+  const rightCardsFlyX = useTransform(p, [0.0, 0.15], [0, 440]);
+  const sideCardsScale = useTransform(p, [0.0, 0.15], [1, 1.58]);
+  const sideCardsOpacity = useTransform(p, [0.0, 0.11], [1, 0]);
 
-  // --- ACT 2 -> 3: Back-Layer "Your Desk. / In Your Pocket." (appears slowly behind reaching hand & 3D phone) ---
-  const heroTextOpacity = useTransform(p, [0.21, 0.33, 0.47, 0.56], [0, 1, 1, 0]);
-  const heroTextY = useTransform(p, [0.21, 0.34, 0.47, 0.57], [52, 0, 0, -72]);
-  const heroTextScale = useTransform(p, [0.21, 0.34], [0.93, 1]);
+  // --- ACT 2 -> 3: Back-Layer "Your Desk. / In Your Pocket." behind hand & 3D Pixel 10 Pro Moonstone ---
+  const heroTextOpacity = useTransform(p, [0.19, 0.31, 0.44, 0.53], [0, 1, 1, 0]);
+  const heroTextY = useTransform(p, [0.19, 0.32, 0.44, 0.54], [52, 0, 0, -72]);
+  const heroTextScale = useTransform(p, [0.19, 0.32], [0.93, 1]);
 
   // --- ACT 2 -> 4: ORGANIC HAND ARC (Sweeps up empty from bottom-left -> catches & grips -> opens & recedes upward-left!) ---
-  const handGroupX = useTransform(p, [0.18, 0.24, 0.29, 0.48, 0.58, 0.72], [-96, -24, 0, 0, -14, -52]);
-  const handGroupY = useTransform(p, [0.18, 0.24, 0.29, 0.48, 0.58, 0.72], [540, 128, 44, 44, 16, -380]);
-  const handGroupScale = useTransform(p, [0.18, 0.29, 0.53, 0.72], [0.95, 0.87, 0.87, 0.76]);
-  const handGroupRotate = useTransform(p, [0.18, 0.25, 0.29, 0.48, 0.58, 0.72], [-19, -5, 0, 0, -4, -12]);
+  const handGroupX = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [-96, -24, 0, 0, -14, -52]);
+  const handGroupY = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [540, 128, 44, 44, 16, -380]);
+  const handGroupScale = useTransform(p, [0.165, 0.285, 0.50, 0.68], [0.95, 0.87, 0.87, 0.76]);
+  const handGroupRotate = useTransform(p, [0.165, 0.24, 0.285, 0.45, 0.55, 0.68], [-19, -5, 0, 0, -4, -12]);
 
   // Open Hand (hand-open.webp):
-  //   Life 1 (0.18..0.325): Reaches up EMPTY & wide-open to catch the emerging 3D phone -> contracts as fingers close!
-  //   Life 2 (0.485..0.73): Blooms wide open again to release the phone -> recedes upward-left as phone falls!
+  //   Life 1 (0.165..0.32): Reaches up EMPTY & wide-open to catch the emerging 3D phone -> contracts as fingers close!
+  //   Life 2 (0.455..0.69): Blooms wide open again to release the phone -> recedes upward-left as phone spins in center!
   const openHandOpacity = useTransform(
     p,
-    [0.18, 0.23, 0.285, 0.325, 0.48, 0.52, 0.62, 0.73],
+    [0.165, 0.215, 0.28, 0.32, 0.455, 0.5, 0.59, 0.69],
     [0, 1, 1, 0, 0, 1, 0.94, 0]
   );
-  const openHandScaleX = useTransform(p, [0.18, 0.28, 0.325, 0.48, 0.56], [1.06, 1.02, 0.88, 0.88, 1.04]);
-  const openHandScaleY = useTransform(p, [0.18, 0.28, 0.325, 0.48, 0.56], [1.03, 1.01, 0.94, 0.94, 1.01]);
+  const openHandScaleX = useTransform(p, [0.165, 0.275, 0.32, 0.455, 0.54], [1.06, 1.02, 0.88, 0.88, 1.04]);
+  const openHandScaleY = useTransform(p, [0.165, 0.275, 0.32, 0.455, 0.54], [1.03, 1.01, 0.94, 0.94, 1.01]);
 
-  // Gripping Palm (hand-palm.webp): active ONLY while gripping & holding (0.29..0.52)
-  const gripPalmOpacity = useTransform(p, [0.285, 0.32, 0.485, 0.52], [0, 1, 1, 0]);
+  // Gripping Palm (hand-palm.webp): active while gripping & holding (0.28..0.50)
+  const gripPalmOpacity = useTransform(p, [0.28, 0.315, 0.46, 0.5], [0, 1, 1, 0]);
 
   // 5 Articulated Front Digits:
-  //   GRAB CASCADE (0.285..0.336): Pinky -> Ring -> Middle -> Index + Thumb close INWARD around the 3D phone!
-  //   HOLD (0.336..0.47): Firmly wrapped over the live interactive phone bezel
-  //   RELEASE CASCADE (0.47..0.52): Index -> Middle -> Ring -> Pinky + Thumb peel OUTWARD & clear BEFORE 3D fall!
-  const thumbRotate = useTransform(p, [0.29, 0.33, 0.472, 0.514], [-13, 0, 0, -11]);
-  const thumbX = useTransform(p, [0.29, 0.33, 0.472, 0.514], [-8, 0, 0, -6]);
-  const thumbOpacity = useTransform(p, [0.29, 0.322, 0.48, 0.514], [0, 1, 1, 0]);
+  //   GRAB CASCADE (0.28..0.335): Pinky -> Ring -> Middle -> Index + Thumb close INWARD around the 3D Pixel!
+  //   RELEASE CASCADE (0.445..0.50): Index -> Middle -> Ring -> Pinky + Thumb uncurl OUTWARD & clear BEFORE 3D fall!
+  const thumbRotate = useTransform(p, [0.285, 0.328, 0.45, 0.496], [-13, 0, 0, -11]);
+  const thumbX = useTransform(p, [0.285, 0.328, 0.45, 0.496], [-8, 0, 0, -6]);
+  const thumbOpacity = useTransform(p, [0.285, 0.318, 0.46, 0.496], [0, 1, 1, 0]);
 
-  const f4Rotate = useTransform(p, [0.285, 0.318, 0.485, 0.52], [11, 0, 0, 8]);
-  const f4X = useTransform(p, [0.285, 0.318, 0.485, 0.52], [8, 0, 0, 6]);
-  const f4Opacity = useTransform(p, [0.285, 0.315, 0.492, 0.52], [0, 1, 1, 0]);
+  const f4Rotate = useTransform(p, [0.28, 0.314, 0.462, 0.5], [11, 0, 0, 8]);
+  const f4X = useTransform(p, [0.28, 0.314, 0.462, 0.5], [8, 0, 0, 6]);
+  const f4Opacity = useTransform(p, [0.28, 0.31, 0.47, 0.5], [0, 1, 1, 0]);
 
-  const f3Rotate = useTransform(p, [0.292, 0.324, 0.48, 0.514], [11, 0, 0, 9]);
-  const f3X = useTransform(p, [0.292, 0.324, 0.48, 0.514], [8, 0, 0, 7]);
-  const f3Opacity = useTransform(p, [0.292, 0.32, 0.486, 0.514], [0, 1, 1, 0]);
+  const f3Rotate = useTransform(p, [0.288, 0.32, 0.456, 0.494], [11, 0, 0, 9]);
+  const f3X = useTransform(p, [0.288, 0.32, 0.456, 0.494], [8, 0, 0, 7]);
+  const f3Opacity = useTransform(p, [0.288, 0.316, 0.464, 0.494], [0, 1, 1, 0]);
 
-  const f2Rotate = useTransform(p, [0.299, 0.33, 0.475, 0.508], [12, 0, 0, 10]);
-  const f2X = useTransform(p, [0.299, 0.33, 0.475, 0.508], [9, 0, 0, 8]);
-  const f2Opacity = useTransform(p, [0.299, 0.326, 0.48, 0.508], [0, 1, 1, 0]);
+  const f2Rotate = useTransform(p, [0.295, 0.326, 0.45, 0.488], [12, 0, 0, 10]);
+  const f2X = useTransform(p, [0.295, 0.326, 0.45, 0.488], [9, 0, 0, 8]);
+  const f2Opacity = useTransform(p, [0.295, 0.322, 0.458, 0.488], [0, 1, 1, 0]);
 
-  const f1Rotate = useTransform(p, [0.306, 0.336, 0.47, 0.502], [13, 0, 0, 11]);
-  const f1X = useTransform(p, [0.306, 0.336, 0.47, 0.502], [10, 0, 0, 8]);
-  const f1Opacity = useTransform(p, [0.306, 0.332, 0.474, 0.502], [0, 1, 1, 0]);
+  const f1Rotate = useTransform(p, [0.302, 0.332, 0.445, 0.482], [13, 0, 0, 11]);
+  const f1X = useTransform(p, [0.302, 0.332, 0.445, 0.482], [10, 0, 0, 8]);
+  const f1Opacity = useTransform(p, [0.302, 0.328, 0.452, 0.482], [0, 1, 1, 0]);
 
-  // Live Interactive DOM Phone Overlay (exact inverse of FilumPhone3DCanvas domTakeover: 0.335..0.482)
-  const domPhoneOpacity = useTransform(p, [0.335, 0.352, 0.465, 0.482], [0, 1, 1, 0]);
+  // Subtle upward violet airflow streaks during centered 360° 3D fall (0.52 -> 0.88)
+  const airflowOpacity = useTransform(p, [0.51, 0.6, 0.82, 0.9], [0, 0.6, 0.6, 0]);
+  const airflowY = useTransform(p, [0.51, 0.9], [240, -380]);
 
-  // Subtle upward violet airflow streaks during deep 3D gravity tumble (0.55 -> 0.94)
-  const airflowOpacity = useTransform(p, [0.54, 0.64, 0.87, 0.96], [0, 0.6, 0.6, 0]);
-  const airflowY = useTransform(p, [0.54, 0.96], [240, -380]);
-
-  // --- ACT 6: SECTION 2 CATCH PHYSICS (Phone continues vertical arrival & cushions upright above CMD!) ---
-  const catchPhoneOpacity = useTransform(catchP, [0.02, 0.16, 1], [0, 1, 1]);
-  const catchPhoneY = useTransform(catchP, [0.0, 0.72, 0.88, 1], [-170, 10, -4, 0]);
-  const catchPhoneRotateZ = useTransform(catchP, [0.0, 0.68, 0.88, 1], [-7, 2, -0.5, 0]);
-  const catchPhoneRotateY = useTransform(catchP, [0.0, 0.78, 1], [12, 0, 0]);
+  // Exact 0.00px cross-fade handoff: Section 2's live interactive 2D Pixel 10 Pro Moonstone appears
+  // ONLY at the exact moment the centered 3D Pixel arrives on top of its pad (0.978 -> 0.996)!
+  const section2PhoneOpacity = useTransform(p, [0.976, 0.994], [0, 1]);
 
   // Toss-in triggers synchronously with the logo rising into sticky navbar (`dock` or `ready`)
   const tossActive = skipIntro || introPhase === 'dock' || introPhase === 'ready';
@@ -786,12 +801,14 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
         <section id="console" className="mx-auto max-w-4xl px-6 py-10">
           <div className="liquid-glass rounded-[28px] p-5 sm:p-7">
             <div className="flex flex-col items-center">
-              <div className="mb-3 flex w-[286px] items-center justify-between px-1">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85">
+              <div className="mb-3 flex w-[310px] max-w-full items-center justify-between gap-2 px-1">
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-white/85">
                   <Smartphone className="h-3.5 w-3.5 text-[#c4b1f8]" aria-hidden="true" />
                   <span>Android Companion</span>
                 </span>
-                <span className="font-mono text-[10px] text-white/45">Interactive · 6.67&quot;</span>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-white/45">
+                  Interactive · Pixel 10 Pro
+                </span>
               </div>
 
               <FilumMobilePhone
@@ -821,12 +838,18 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     );
   }
 
-  // --- Full Desktop Cinematic Flow (Part A: 560vh Sticky Runway + Three.js 3D Phone -> Part B: Stacked Section 2 Catch) ---
+  // --- Full Desktop Cinematic Flow (Part A: 500vh Sticky Runway + Three.js Pixel 10 Pro Moonstone -> Seamless Section 2 Catch) ---
   return (
     <div id="top" className="relative z-10">
-      {/* PART A: 560vh Sticky Runway (Win11 Monitor Dive -> Reach & Grab -> Live Hold -> Open Release -> 360° Three.js Fall) */}
-      <div ref={runwayRef} className="relative h-[560vh]">
-        <div className="sticky top-[72px] flex h-[calc(100vh-72px)] w-full items-center justify-center overflow-hidden">
+      {/*
+        PART A: 500vh Sticky Runway (pointer-events-none across entire overlay so clicks pass cleanly to Section 2 below!)
+        Monitor Dive -> Open Hand Reaches Up & Grabs -> Holds -> Releases -> Stay-Centered 360° Fall Straight Onto Section 2!
+      */}
+      <div ref={runwayRef} className="pointer-events-none relative z-20 h-[500vh]">
+        <div
+          ref={stageRef}
+          className="sticky top-[72px] flex h-[calc(100vh-72px)] w-full items-center justify-center overflow-hidden"
+        >
           {/* LAYER 0: 6 Floating Rounded-Square Feature Cards (3 Left, 3 Right) — tossed in with logo dock! */}
           <div className="pointer-events-none absolute inset-0 z-[12]" aria-hidden="true">
             {FLANK_CARDS.map((card) => {
@@ -951,8 +974,8 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
             </h1>
 
             <div className="mt-auto mb-9 flex w-full max-w-5xl items-center justify-between px-4 font-mono text-[10.5px] tracking-wider text-white/50 uppercase">
-              <span>Interactive preview · tap inside the phone</span>
-              <span>Scroll to drop into console ↓</span>
+              <span>Google Pixel 10 Pro · Moonstone</span>
+              <span>Scroll to drop into interactive console ↓</span>
             </div>
           </m.div>
 
@@ -1012,36 +1035,16 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
           </m.div>
 
           {/*
-            LAYER 4B (z-20): REAL THREE.JS 3D SMARTPHONE (Emerges into reaching open hand + full 360° 3D tumble!)
+            LAYER 4B (z-20): PURE THREE.JS 3D GOOGLE PIXEL 10 PRO MOONSTONE
+            Stays centered during the 360° fall and lands 0.0px directly onto Section 2's rising interactive pad!
           */}
           <Suspense fallback={null}>
-            <FilumPhone3DCanvas progress={p} activeTab={mobileTab} />
+            <FilumPhone3DCanvas progress={p} landingYRef={landingYRef} />
           </Suspense>
 
           {/*
-            LAYER 4B-DOM (z-[21]): PIXEL-ALIGNED LIVE INTERACTIVE DOM PHONE (strictly while held in hand: 0.34..0.47)
-            Swaps 0.00px seamlessly with the Three.js front face so user can tap every tab & card live!
-          */}
-          <m.div
-            style={{
-              opacity: domPhoneOpacity,
-              y: 44,
-              scale: 0.87,
-            }}
-            className={`relative z-[21] will-change-transform ${
-              handPhoneInteractive ? 'pointer-events-auto' : 'pointer-events-none select-none'
-            }`}
-          >
-            <FilumMobilePhone
-              activeTab={mobileTab}
-              onTabChange={setMobileTab}
-              onEvent={pushEvent}
-            />
-          </m.div>
-
-          {/*
             LAYER 4C (z-[25]): ARTICULATED FRONT FINGERS + THUMB (strictly pointer-events-none)
-            Close INWARD around the 3D phone during Grab (0.285..0.336), hold firm, then uncurl OUTWARD before Fall!
+            Close INWARD around the 3D Pixel during Grab, hold firm, then uncurl OUTWARD before 360° fall!
           */}
           <m.div
             aria-hidden="true"
@@ -1138,41 +1141,38 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
       </div>
 
       {/*
-        PART B (Section 2): CENTERED VERTICAL STACK — Falling Android Phone Catches Upright on TOP,
-        Windows PC Host Daemon (filum-daemon.exe) Sits Directly BELOW It (Zero Height Clipping!)
+        PART B (Section 2): OVERLAPS FINAL VIEWPORT OF PART A (`margin-top: -(100vh - 72px)`) SO THIS GLASS CARD
+        RISES UP DIRECTLY BENEATH THE CENTERED SPINNING 3D PIXEL 10 PRO MOONSTONE & CATCHES IT WITH ZERO GAP!
+        Once landed (p = 1.0), 100% live interactive demo right above Windows Command Prompt (filum-daemon.exe).
       */}
       <section
         id="console"
         ref={section2Ref}
-        className="relative z-20 mx-auto max-w-5xl px-6 pt-10 pb-24"
+        style={{ marginTop: 'calc(-1 * (100vh - 72px))' }}
+        className="relative z-10 mx-auto max-w-5xl scroll-mt-[72px] px-6 pt-8 pb-24"
       >
-        <div className="liquid-glass rounded-[32px] p-6 lg:p-10">
-          <div className="flex flex-col items-center" style={{ perspective: '1200px' }}>
-            {/* Top Center: Android Companion Label + Caught Live Interactive Phone */}
-            <div className="mb-3 flex w-[286px] items-center justify-between px-1">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85">
+        <div className="liquid-glass rounded-[32px] p-6 lg:p-8">
+          <div className="flex flex-col items-center">
+            {/* Top Center: Android Companion Label + Live Interactive 2D Pixel 10 Pro Moonstone */}
+            <div className="mb-3 flex w-[310px] max-w-full items-center justify-between gap-2 px-1">
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-white/85">
                 <Smartphone className="h-3.5 w-3.5 text-[#c4b1f8]" aria-hidden="true" />
                 <span>Android Companion</span>
               </span>
-              <span className="font-mono text-[10px] text-white/45">Interactive · 6.67&quot;</span>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-white/45">
+                Interactive · Pixel 10 Pro
+              </span>
             </div>
 
-            <m.div
-              style={{
-                opacity: catchPhoneOpacity,
-                y: catchPhoneY,
-                rotateZ: catchPhoneRotateZ,
-                rotateY: catchPhoneRotateY,
-                transformStyle: 'preserve-3d',
-              }}
-              className="will-change-transform"
-            >
-              <FilumMobilePhone
-                activeTab={mobileTab}
-                onTabChange={setMobileTab}
-                onEvent={pushEvent}
-              />
-            </m.div>
+            <div ref={section2PhoneRef}>
+              <m.div style={{ opacity: section2PhoneOpacity }}>
+                <FilumMobilePhone
+                  activeTab={mobileTab}
+                  onTabChange={setMobileTab}
+                  onEvent={pushEvent}
+                />
+              </m.div>
+            </div>
 
             {/* Vertical Violet Pairing Filament Connecting Android (Top) -> Windows CMD (Bottom) */}
             <div className="my-7 flex flex-col items-center gap-2" aria-hidden="true">

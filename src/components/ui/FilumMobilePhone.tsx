@@ -121,32 +121,57 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
 
   return (
     <div className="relative mx-auto w-[286px] max-w-full">
-      {/* Side Physical Android Keys */}
+      {/* Authentic Google Pixel 10 Pro Moonstone Right-Side Metallic Keys (Power ABOVE Volume Rocker) */}
       <div
-        className="pointer-events-none absolute top-24 -right-[3px] h-14 w-[3px] rounded-r-sm bg-white/25"
+        className="pointer-events-none absolute top-[148px] -right-[3.5px] h-9 w-[3.5px] rounded-r-[2px] bg-gradient-to-b from-[#d4dce9] via-[#9aa4b8] to-[#747e92] shadow-[1px_0_3px_rgba(0,0,0,0.6)]"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-42 -right-[3px] h-9 w-[3px] rounded-r-sm bg-white/25"
+        className="pointer-events-none absolute top-[202px] -right-[3.5px] h-16 w-[3.5px] rounded-r-[2px] bg-gradient-to-b from-[#d4dce9] via-[#9aa4b8] to-[#747e92] shadow-[1px_0_3px_rgba(0,0,0,0.6)]"
         aria-hidden="true"
       />
 
-      {/* 6.67-inch Slim-Bezel 20:9 Android Chassis (exact 286x608 outer matching hand grip ratio) */}
-      <div className="relative rounded-[36px] border-[7px] border-[#1b1b22] bg-[#101014] p-[1px] shadow-2xl ring-1 ring-white/15">
-        <div
-          className="relative flex h-[592px] flex-col overflow-hidden rounded-[29px] bg-[#09090B] text-white"
-          style={{ contain: 'layout paint' }}
-        >
-          {/* Android Status Bar */}
-          <div className="flex items-center justify-between bg-[#141418] px-5 pt-2.5 pb-1.5 text-[10px] font-semibold text-white/90">
-            <span className="tabular-nums">12:09</span>
-            <div className="h-2.5 w-2.5 rounded-full border border-white/15 bg-black" aria-hidden="true" />
-            <div className="flex items-center gap-1.5 text-white/60">
-              <Wifi className="h-3 w-3" aria-hidden="true" />
-              <Signal className="h-3 w-3" aria-hidden="true" />
-              <BatteryFull className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+      {/* Google Pixel 10 Pro Moonstone Polished Cool-Slate Metallic Frame (exact 286x608 outer) */}
+      <div className="relative rounded-[42px] bg-gradient-to-br from-[#c6cedd] via-[#8f99ad] to-[#5e677a] p-[2.5px] shadow-[0_28px_70px_-18px_rgba(0,0,0,0.92),0_0_0_1px_rgba(255,255,255,0.12)]">
+        {/* Subtle Pixel Antenna Lines on Left & Right Metallic Rails */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-14 left-0 h-[2px] w-[2.5px] bg-[#464e5f]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-14 right-0 h-[2px] w-[2.5px] bg-[#464e5f]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-14 left-0 h-[2px] w-[2.5px] bg-[#464e5f]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-14 right-0 h-[2px] w-[2.5px] bg-[#464e5f]"
+        />
+
+        {/* Slim Uniform Black OLED Display Bezel */}
+        <div className="relative rounded-[39.5px] border-[5.5px] border-[#0d0e12] bg-[#09090B]">
+          <div
+            className="relative flex h-[592px] flex-col overflow-hidden rounded-[34px] bg-[#09090B] text-white"
+            style={{ contain: 'layout paint' }}
+          >
+            {/* Android Status Bar with Centered Pixel Selfie Punch-Hole */}
+            <div className="flex items-center justify-between bg-[#141418] px-5 pt-2.5 pb-1.5 text-[10px] font-semibold text-white/90">
+              <span className="tabular-nums">12:09</span>
+              <div
+                className="flex h-3 w-3 items-center justify-center rounded-full border border-white/15 bg-black"
+                aria-hidden="true"
+              >
+                <span className="h-1 w-1 rounded-full bg-[#382f5c]" />
+              </div>
+              <div className="flex items-center gap-1.5 text-white/60">
+                <Wifi className="h-3 w-3" aria-hidden="true" />
+                <Signal className="h-3 w-3" aria-hidden="true" />
+                <BatteryFull className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+              </div>
             </div>
-          </div>
 
           {/* Scrollable App Viewport */}
           <div className="phone-scroll flex-1 overflow-y-auto pb-24">
@@ -953,6 +978,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
 
             {/* Android Gesture Pill */}
             <span className="h-1 w-20 rounded-full bg-white/35" aria-hidden="true" />
+          </div>
           </div>
         </div>
       </div>
