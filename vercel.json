@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/(cursor-asset\\.png|hand-back\\.webp|hand-front\\.webp)",
+      "source": "/(cursor-asset\\.png|hand-.*\\.webp)",
       "headers": [
         {
           "key": "Cache-Control",

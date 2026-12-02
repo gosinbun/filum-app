@@ -181,8 +181,12 @@ export const App: React.FC = () => {
               <Navbar introPhase={introPhase} skipIntro={skipIntro} />
 
               <main id="main-content" className="relative z-10">
-                {/* Unified Section 1 + Section 2: Monitor -> Zoom -> Hand & Live Phone -> Release Drop -> Daemon CMD */}
-                <HeroToConsoleStage introReady={introReady} skipIntro={skipIntro} />
+                {/* Unified Section 1 + Section 2: Win11 Monitor Dive -> Hand & Live Phone -> Open Release & Fall -> Stacked Console */}
+                <HeroToConsoleStage
+                  introPhase={introPhase}
+                  introReady={introReady}
+                  skipIntro={skipIntro}
+                />
 
                 {/* Section 3: Pinned Vertical-to-Horizontal Scroll Deck */}
                 <Suspense fallback={<SectionFallback minHeight="100vh" />}>

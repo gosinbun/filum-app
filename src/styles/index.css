@@ -149,3 +149,25 @@ html.perf-lite .liquid-glass-rail {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Lightweight GPU-only perpetual float for Hero flank feature icon cards */
+@keyframes heroCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.hero-card-float {
+  animation: heroCardFloat var(--float-duration, 5.6s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card-float {
+    animation: none;
+  }
+}
