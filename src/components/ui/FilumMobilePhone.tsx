@@ -120,7 +120,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-[308px]">
+    <div className="relative mx-auto w-[286px] max-w-full">
       {/* Side Physical Android Keys */}
       <div
         className="pointer-events-none absolute top-24 -right-[3px] h-14 w-[3px] rounded-r-sm bg-white/25"
@@ -131,10 +131,10 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
         aria-hidden="true"
       />
 
-      {/* 6.67-inch Slim-Bezel 20:9 Android Chassis (contain: layout paint isolates inner scroll) */}
-      <div className="relative rounded-[38px] border-[7px] border-[#1b1b22] bg-[#101014] p-[1px] shadow-2xl ring-1 ring-white/15">
+      {/* 6.67-inch Slim-Bezel 20:9 Android Chassis (exact 286x608 outer matching hand grip ratio) */}
+      <div className="relative rounded-[36px] border-[7px] border-[#1b1b22] bg-[#101014] p-[1px] shadow-2xl ring-1 ring-white/15">
         <div
-          className="relative flex h-[610px] flex-col overflow-hidden rounded-[31px] bg-[#09090B] text-white"
+          className="relative flex h-[592px] flex-col overflow-hidden rounded-[29px] bg-[#09090B] text-white"
           style={{ contain: 'layout paint' }}
         >
           {/* Android Status Bar */}
@@ -160,19 +160,19 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                   transition={{ duration: 0.22, ease: EASE_CINEMATIC }}
                 >
                   {/* Curved Carbon Hero Header with Filament Contour Waves */}
-                  <div className="filament-waves-surface rounded-b-[28px] px-4 pt-2.5 pb-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2">
+                  <div className="filament-waves-surface rounded-b-[28px] px-3.5 pt-2.5 pb-5">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex min-w-0 items-center gap-1.5">
                         <span
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b1f8] via-[#6544b7] to-[#261a45] text-[11px] font-extrabold text-white ring-1 ring-white/25"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b1f8] via-[#6544b7] to-[#261a45] text-[10px] font-extrabold text-white ring-1 ring-white/25"
                           aria-hidden="true"
                         >
                           A
                         </span>
-                        <span className="truncate text-[11px] font-medium text-white/85">Hey alexdev !</span>
+                        <span className="truncate text-[10.5px] font-medium text-white/85">Hey alexdev!</span>
                         <span
                           translate="no"
-                          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#6544b7]/55 bg-[#261a45]/70 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#c4b1f8]"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#6544b7]/55 bg-[#261a45]/70 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#c4b1f8]"
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-[#9b7ce8]" />
                           WORKSTATION-01
@@ -182,9 +182,9 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                         type="button"
                         onClick={() => switchTab('settings', 'Opened workstation profile & status')}
                         aria-label="Workstation power status"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-rose-400 transition-colors hover:bg-white/10 cursor-pointer"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-rose-400 transition-colors hover:bg-white/10 cursor-pointer"
                       >
-                        <Power className="h-4 w-4" aria-hidden="true" />
+                        <Power className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -227,7 +227,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                   </div>
 
                   {/* Overview Header + 4-Card Swipeable Carousel (mirrors referensi_2.mp4) */}
-                  <div className="px-4 pt-4">
+                  <div className="px-3.5 pt-4">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold tracking-tight text-white">Overview</span>
                       <button
@@ -242,27 +242,27 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                       </button>
                     </div>
 
-                    <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
                       {overviewPage === 0 ? (
                         <>
                           {/* Card 1: Tokens & Streak */}
-                          <div className="filament-waves-surface flex h-[156px] flex-col justify-between rounded-[22px] border border-white/20 p-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10">
+                          <div className="filament-waves-surface flex h-[156px] flex-col justify-between rounded-[22px] border border-white/20 p-2.5">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-white/10">
                               <Zap className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                             </div>
                             <div>
                               <div className="flex items-center gap-1">
-                                <span className="rounded-full bg-[#3b286b]/80 px-1.5 py-0.5 font-mono text-[8px] font-bold text-[#d5c6ff]">
+                                <span className="whitespace-nowrap rounded-full bg-[#3b286b]/80 px-1.5 py-0.5 font-mono text-[7.5px] font-bold text-[#d5c6ff]">
                                   Today
                                 </span>
-                                <span className="rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[8px] font-semibold text-white/75">
+                                <span className="whitespace-nowrap rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[7.5px] font-semibold text-white/75">
                                   7d Streak
                                 </span>
                               </div>
-                              <div className="mt-1.5 text-sm font-extrabold tracking-tight tabular-nums text-white">
+                              <div className="mt-1.5 text-[13px] font-extrabold tracking-tight tabular-nums text-white">
                                 14.2K Tokens
                               </div>
-                              <div className="text-[9px] leading-tight text-white/55 tabular-nums">
+                              <div className="text-[8.5px] leading-tight text-white/55 tabular-nums">
                                 Total 2.18M • 12 prompts
                               </div>
                             </div>
@@ -279,8 +279,8 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                           </div>
 
                           {/* Card 2: AGY • OC Usage */}
-                          <div className="flex h-[156px] flex-col justify-between rounded-[22px] border border-white/10 bg-[#1C1C22] p-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/5">
+                          <div className="flex h-[156px] flex-col justify-between rounded-[22px] border border-white/10 bg-[#1C1C22] p-2.5">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-white/5">
                               <span
                                 className="h-3.5 w-3.5 rounded-full border-2 border-dashed border-white/80"
                                 aria-hidden="true"
@@ -288,21 +288,21 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                             </div>
                             <div>
                               <div className="flex items-center gap-1">
-                                <span className="rounded-full bg-[#3b286b]/80 px-1.5 py-0.5 font-mono text-[8px] font-bold text-[#d5c6ff]">
+                                <span className="whitespace-nowrap rounded-full bg-[#3b286b]/80 px-1.5 py-0.5 font-mono text-[7.5px] font-bold text-[#d5c6ff]">
                                   Usage
                                 </span>
                                 <span
                                   translate="no"
-                                  className="rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[8px] font-semibold text-white/75"
+                                  className="whitespace-nowrap rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[7.5px] font-semibold text-white/75"
                                 >
-                                  AGY • OC
+                                  AGY·OC
                                 </span>
                               </div>
-                              <div className="mt-1.5 text-sm font-extrabold tracking-tight tabular-nums text-white">
+                              <div className="mt-1.5 text-[13px] font-extrabold tracking-tight tabular-nums text-white">
                                 Gemini 62%
                               </div>
-                              <div className="text-[9px] leading-tight text-white/55 tabular-nums">
-                                AGY Gemini 62% • Claude 100% • OC 0
+                              <div className="text-[8.5px] leading-tight text-white/55 tabular-nums">
+                                AGY 62% • Claude 100%
                               </div>
                             </div>
                             <div className="flex justify-end">

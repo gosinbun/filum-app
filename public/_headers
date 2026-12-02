@@ -7,5 +7,11 @@
 /cursor-asset.png
   Cache-Control: public, max-age=31536000, immutable
 
+/hand-back.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/hand-front.webp
+  Cache-Control: public, max-age=31536000, immutable
+
 /index.html
   Cache-Control: public, max-age=0, must-revalidate

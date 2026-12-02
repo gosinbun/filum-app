@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { Navbar } from './components/sections/Navbar';
-import { HeroSection } from './components/sections/HeroSection';
+import { HeroToConsoleStage } from './components/sections/HeroToConsoleStage';
 import { IntroPhase } from './components/ui/Primitives';
 import { EASE_CINEMATIC, SectionTransition } from './components/ui/MotionPrimitives';
 import {
@@ -12,14 +12,12 @@ import {
 } from './components/ui/AmbientExperience';
 
 // Code-split below-the-fold sections & dedicated /guide page so initial landing chunk stays minimal
-const loadConsoleShowcase = () => import('./components/sections/ConsoleShowcase');
 const loadWorkflowHorizontal = () => import('./components/sections/WorkflowHorizontalSection');
 const loadSafetyBoundaries = () => import('./components/sections/SafetyBoundariesSection');
 const loadSetupSteps = () => import('./components/sections/SetupStepsSection');
 const loadFinalCta = () => import('./components/sections/FinalCtaSection');
 const loadSetupGuidePage = () => import('./components/pages/SetupGuidePage');
 
-const ConsoleShowcase = lazy(loadConsoleShowcase);
 const WorkflowHorizontalSection = lazy(loadWorkflowHorizontal);
 const SafetyBoundariesSection = lazy(loadSafetyBoundaries);
 const SetupStepsSection = lazy(loadSetupSteps);
@@ -123,7 +121,6 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (route !== '/') return;
     const preload = () => {
-      void loadConsoleShowcase();
       void loadWorkflowHorizontal();
       void loadSafetyBoundaries();
       void loadSetupSteps();
@@ -149,7 +146,7 @@ export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domAnimation} strict>
-        {/* overflow-x-clip preserves position: sticky on <Navbar /> and Section 3 horizontal pin */}
+        {/* overflow-x-clip preserves position: sticky on Navbar, Stage 1-2, and Section 3 */}
         <div className="relative min-h-screen overflow-x-clip bg-[#0f0f0f] text-white">
           {/* Static hardware-cached ambient violet light field */}
           <AmbientBackground />
@@ -184,17 +181,8 @@ export const App: React.FC = () => {
               <Navbar introPhase={introPhase} skipIntro={skipIntro} />
 
               <main id="main-content" className="relative z-10">
-                {/* Section 1: Hero */}
-                <SectionTransition blurIn={false} blurOut showMistBridge={false}>
-                  <HeroSection introReady={introReady} skipIntro={skipIntro} />
-                </SectionTransition>
-
-                {/* Section 2: Windows Daemon + 6.67" Android Companion */}
-                <SectionTransition>
-                  <Suspense fallback={<SectionFallback minHeight="720px" />}>
-                    <ConsoleShowcase introReady={introReady} skipIntro={skipIntro} />
-                  </Suspense>
-                </SectionTransition>
+                {/* Unified Section 1 + Section 2: Monitor -> Zoom -> Hand & Live Phone -> Release Drop -> Daemon CMD */}
+                <HeroToConsoleStage introReady={introReady} skipIntro={skipIntro} />
 
                 {/* Section 3: Pinned Vertical-to-Horizontal Scroll Deck */}
                 <Suspense fallback={<SectionFallback minHeight="100vh" />}>
