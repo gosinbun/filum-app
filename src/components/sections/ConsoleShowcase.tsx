@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ChevronDown, Minus, Plus, Smartphone, Square, Terminal, X } from 'lucide-react';
 import { FilumMobilePhone, MobileNavTab } from '../ui/FilumMobilePhone';
 import { GlassReveal, SweepReveal } from '../ui/MotionPrimitives';
@@ -31,7 +31,7 @@ const FILUM_GRID = [
   '10000010011110001100010001',
 ];
 
-const FilumAsciiBanner: React.FC = () => (
+const FilumAsciiBanner: React.FC = React.memo(() => (
   <svg
     viewBox="0 0 260 60"
     className="h-11 w-auto max-w-full sm:h-14"
@@ -53,7 +53,9 @@ const FilumAsciiBanner: React.FC = () => (
       )
     )}
   </svg>
-);
+));
+
+FilumAsciiBanner.displayName = 'FilumAsciiBanner';
 
 const TOUR_TABS: Array<{ id: MobileNavTab; label: string; log: string }> = [
   { id: 'workspace', label: 'Workspace', log: 'Synced workspace telemetry & Overview cards' },
@@ -70,9 +72,9 @@ export const ConsoleShowcase: React.FC<ConsoleShowcaseProps> = ({ introReady, sk
 
   const active = skipIntro || introReady;
 
-  const pushEvent = (msg: string) => {
+  const pushEvent = useCallback((msg: string) => {
     setLiveEvents((prev) => [msg, ...prev.filter((item) => item !== msg)].slice(0, 3));
-  };
+  }, []);
 
   return (
     <section id="console" className="relative z-10 mx-auto max-w-6xl px-6 py-12 md:py-20">
@@ -93,7 +95,7 @@ export const ConsoleShowcase: React.FC<ConsoleShowcaseProps> = ({ introReady, sk
         delay={skipIntro ? 0 : 0.72}
         duration={skipIntro ? 0 : 0.9}
         y={34}
-        className="liquid-glass rounded-[32px] p-4 shadow-[0_40px_110px_-24px_rgba(0,0,0,0.9)] sm:p-6 lg:p-8"
+        className="liquid-glass rounded-[32px] p-4 sm:p-6 lg:p-8"
       >
         <div className="grid min-w-0 items-center gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left 7 Columns: Authentic Windows Command Prompt Daemon Preview */}
@@ -276,3 +278,5 @@ export const ConsoleShowcase: React.FC<ConsoleShowcaseProps> = ({ introReady, sk
     </section>
   );
 };
+
+export default ConsoleShowcase;

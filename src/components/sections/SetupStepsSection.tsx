@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ChevronRight, Download, Smartphone, Terminal, Unplug } from 'lucide-react';
 import {
   ANDROID_DOWNLOAD_URL,
@@ -30,7 +30,7 @@ export const SetupStepsSection: React.FC = () => {
       {/* 3 Linear Glassmorphism Setup Step Cards */}
       <div className="grid gap-6 md:grid-cols-3">
         {/* Step 01: Windows Daemon .exe */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 28, scale: 0.985 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={REVEAL_VIEWPORT}
@@ -70,10 +70,10 @@ export const SetupStepsSection: React.FC = () => {
               </a>
             </MagneticButton>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Step 02: Android App .apk */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 28, scale: 0.985 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={REVEAL_VIEWPORT}
@@ -113,10 +113,10 @@ export const SetupStepsSection: React.FC = () => {
               </a>
             </MagneticButton>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Step 03: Pair & Stop Anytime */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 28, scale: 0.985 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={REVEAL_VIEWPORT}
@@ -154,7 +154,7 @@ export const SetupStepsSection: React.FC = () => {
               </a>
             </MagneticButton>
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       {/* Honest 1-line prerequisites */}
@@ -164,3 +164,5 @@ export const SetupStepsSection: React.FC = () => {
     </section>
   );
 };
+
+export default SetupStepsSection;

@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  motion,
+  m,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -19,16 +19,16 @@ import {
 import { SectionEyebrow } from '../ui/Primitives';
 
 /**
- * Section 3: Pinned Vertical-to-Horizontal Scroll Deck matching the user's wireframe:
- * - Header block ([ Text ]) anchored top-left
- * - Horizontal glassmorphism cards flush with the heading left edge (left side hard-clipped at x=0
- *   so scrolling cards never bleed past the heading left boundary, while entering cleanly from the right)
- * - Split entrance/exit blur observers guarantee razor-sharp focus throughout the entire pinned runway.
+ * Section 3: Pinned Vertical-to-Horizontal Scroll Deck optimized for 60fps on mid/low-end devices:
+ * - Zero dynamic backdrop-filter or full-section filter:blur rasterization during scroll
+ * - GPU-only transform (will-change: transform) on the horizontal rail
+ * - Hard left-edge clip (inset(-16px -100vw -16px 0px)) flush with the heading above
  */
 export const WorkflowHorizontalSection: React.FC = () => {
   const runwayRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const activeCardRef = useRef(0);
   const prefersReduced = useReducedMotion();
 
   const [maxTranslate, setMaxTranslate] = useState(960);
@@ -51,7 +51,7 @@ export const WorkflowHorizontalSection: React.FC = () => {
     const ro = new ResizeObserver(() => measureRail());
     if (railRef.current) ro.observe(railRef.current);
     if (viewportRef.current) ro.observe(viewportRef.current);
-    window.addEventListener('resize', measureRail);
+    window.addEventListener('resize', measureRail, { passive: true });
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', measureRail);
@@ -62,14 +62,11 @@ export const WorkflowHorizontalSection: React.FC = () => {
     document.fonts?.ready?.then(measureRail).catch(() => {});
   }, []);
 
-  // Horizontal scroll progress while pinned inside the runway
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end'],
   });
 
-  // Separate entrance & exit observers so the section is ALWAYS razor-sharp (blur: none)
-  // before pinning starts and throughout the entire pinned horizontal travel!
   const { scrollYProgress: enterRaw } = useScroll({
     target: runwayRef,
     offset: ['start end', 'start 0.62'],
@@ -80,26 +77,17 @@ export const WorkflowHorizontalSection: React.FC = () => {
     offset: ['end 0.38', 'end start'],
   });
 
+  // Crisp, low-latency spring strictly for the GPU horizontal translate
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 150,
-    damping: 26,
-    mass: 0.38,
+    stiffness: 240,
+    damping: 32,
+    mass: 0.2,
   });
-  const enterSmooth = useSpring(enterRaw, { stiffness: 200, damping: 32, mass: 0.3 });
-  const exitSmooth = useSpring(exitRaw, { stiffness: 200, damping: 32, mass: 0.3 });
 
   const x = useTransform(smoothProgress, [0.04, 0.94], [0, -maxTranslate]);
   const progressBarScale = useTransform(smoothProgress, [0.04, 0.94], [0.25, 1]);
 
-  const stageFilter = useTransform([enterSmooth, exitSmooth], ([en, ex]: number[]) => {
-    if (prefersReduced) return 'none';
-    const inBlur = Math.pow(1 - Math.max(0, Math.min(1, en)), 2) * 9;
-    const outBlur = Math.pow(Math.max(0, Math.min(1, ex)), 2) * 8;
-    const px = Math.max(inBlur, outBlur);
-    return px < 0.25 ? 'none' : `blur(${px.toFixed(2)}px)`;
-  });
-
-  const stageOpacity = useTransform([enterSmooth, exitSmooth], ([en, ex]: number[]) => {
+  const stageOpacity = useTransform([enterRaw, exitRaw], ([en, ex]: number[]) => {
     if (prefersReduced) return 1;
     const inAlpha = 0.4 + Math.max(0, Math.min(1, en)) * 0.6;
     const outAlpha = 1 - Math.max(0, Math.min(1, ex)) * 0.5;
@@ -108,7 +96,11 @@ export const WorkflowHorizontalSection: React.FC = () => {
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const clamped = Math.max(0, Math.min(0.999, (latest - 0.04) / 0.9));
-    setActiveCard(Math.min(3, Math.floor(clamped * 4)));
+    const next = Math.min(3, Math.floor(clamped * 4));
+    if (next !== activeCardRef.current) {
+      activeCardRef.current = next;
+      setActiveCard(next);
+    }
   });
 
   const cardWidthClass =
@@ -121,13 +113,13 @@ export const WorkflowHorizontalSection: React.FC = () => {
       aria-label="Daily workflow showcase"
       className={prefersReduced ? 'relative z-10 py-20' : 'relative z-10 h-[310vh]'}
     >
-      {/* Subtle violet atmospheric mist seam above section */}
+      {/* Zero-blur static violet mist seam */}
       <div
         aria-hidden="true"
-        className="pointer-events-none mx-auto h-12 w-full max-w-4xl rounded-full blur-[64px]"
+        className="pointer-events-none mx-auto h-14 w-full max-w-4xl"
         style={{
           background:
-            'radial-gradient(ellipse 65% 100% at 50% 50%, rgba(101, 68, 183, 0.16) 0%, rgba(59, 40, 107, 0.10) 48%, transparent 100%)',
+            'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(101, 68, 183, 0.12) 0%, rgba(59, 40, 107, 0.06) 48%, rgba(15, 15, 15, 0) 100%)',
         }}
       />
 
@@ -139,8 +131,8 @@ export const WorkflowHorizontalSection: React.FC = () => {
             : 'sticky top-[72px] flex h-[calc(100vh-72px)] flex-col justify-center overflow-x-clip py-6'
         }
       >
-        <motion.div
-          style={prefersReduced ? undefined : { filter: stageFilter, opacity: stageOpacity }}
+        <m.div
+          style={prefersReduced ? undefined : { opacity: stageOpacity }}
           className="mx-auto w-full max-w-6xl px-6"
         >
           {/* Top-Left [ Text ] Block matching user's wireframe */}
@@ -162,9 +154,9 @@ export const WorkflowHorizontalSection: React.FC = () => {
                   0{activeCard + 1} <span className="text-white/25">/</span> 04
                 </span>
                 <div className="h-1 w-28 overflow-hidden rounded-full bg-white/10">
-                  <motion.div
+                  <m.div
                     style={{ scaleX: progressBarScale, transformOrigin: 'left center' }}
-                    className="h-full w-full rounded-full bg-[#9b7ce8]"
+                    className="h-full w-full rounded-full bg-[#9b7ce8] will-change-transform"
                   />
                 </div>
               </div>
@@ -185,10 +177,10 @@ export const WorkflowHorizontalSection: React.FC = () => {
                 : { clipPath: 'inset(-16px -100vw -16px 0px)' }
             }
           >
-            <motion.div
+            <m.div
               ref={railRef}
               style={prefersReduced ? undefined : { x }}
-              className="flex w-max items-stretch gap-5 pr-6 md:gap-7"
+              className="flex w-max items-stretch gap-5 pr-6 will-change-transform md:gap-7"
             >
               {/* CARD 01: Interactive Command Approval */}
               <article className={cardWidthClass}>
@@ -499,10 +491,12 @@ export const WorkflowHorizontalSection: React.FC = () => {
                   </div>
                 </div>
               </article>
-            </motion.div>
+            </m.div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
 };
+
+export default WorkflowHorizontalSection;

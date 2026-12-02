@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronRight, Download, Smartphone } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { EASE_CINEMATIC } from './MotionPrimitives';
 
 export type IntroPhase = 'pop' | 'reveal' | 'dock' | 'ready';
@@ -57,7 +57,7 @@ export const FilumBrandLockup: React.FC<FilumBrandLockupProps> = ({ phase, skipI
 
   return (
     <span className="relative inline-flex items-center gap-[6px] select-none" aria-label="Filum">
-      <motion.span
+      <m.span
         initial={skipIntro ? { x: 0, scale: 1, opacity: 1 } : { x: 32.25, scale: 0.52, opacity: 0 }}
         animate={{
           x: showWordmark ? 0 : 32.25,
@@ -74,9 +74,9 @@ export const FilumBrandLockup: React.FC<FilumBrandLockupProps> = ({ phase, skipI
         className="inline-flex shrink-0 items-center justify-center"
       >
         <FilumLogoMark tight className="h-7 w-7" />
-      </motion.span>
+      </m.span>
 
-      <motion.span
+      <m.span
         initial={
           skipIntro
             ? { opacity: 1, x: 0, clipPath: 'inset(-8% 0% -8% 0%)' }
@@ -95,7 +95,7 @@ export const FilumBrandLockup: React.FC<FilumBrandLockupProps> = ({ phase, skipI
         className="inline-flex shrink-0 items-center"
       >
         <FilumWordmark className="h-[21px] w-[58.5px]" />
-      </motion.span>
+      </m.span>
     </span>
   );
 };

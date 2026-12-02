@@ -12,11 +12,18 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4173,
   },
+  esbuild: {
+    drop: ['console', 'debugger'],
+  },
   build: {
+    target: 'es2020',
+    cssCodeSplit: true,
     rollupOptions: {
       output: {
         manualChunks: {
-          motion: ['motion'],
+          'react-vendor': ['react', 'react-dom'],
+          motion: ['motion/react'],
+          icons: ['lucide-react'],
         },
       },
     },

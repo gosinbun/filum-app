@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import {
   ANDROID_DOWNLOAD_URL,
   FilumActionButton,
@@ -71,7 +71,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
       </SweepReveal>
 
       {/* Unified Two-Step Direct Download Dock (both pure crisp white, immediate download) */}
-      <motion.div
+      <m.div
         initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
         animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
         transition={
@@ -119,7 +119,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introReady, skipIntro 
         <span className="text-xs text-white/45">
           Runs locally on Windows · Android
         </span>
-      </motion.div>
+      </m.div>
     </section>
   );
 };

@@ -26,10 +26,17 @@
     <link rel="alternate icon" href="/brand/favicon.ico" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
 
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
@@ -40,7 +47,8 @@
         "name": "Filum",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Windows, Android",
-        "description": "Local-first remote console linking an Android companion app to a self-hosted Windows workstation host for AI coding workflows."
+        "description": "Open-source, local-first remote console linking an Android companion app to a self-hosted Windows workstation host for AI coding workflows.",
+        "license": "https://opensource.org/licenses/MIT"
       }
     </script>
   </head>

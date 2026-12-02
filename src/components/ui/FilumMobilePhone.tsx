@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import {
   ArrowUpDown,
   Award,
@@ -82,7 +82,7 @@ const SESSIONS = [
  * modeled on the real Filum mobile app flow (Workspace, Projects, Sessions, Settings)
  * using 100% generic placeholders (WORKSTATION-01, @alexdev, C:\Users\alex\projects).
  */
-export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
+export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
   activeTab,
   onTabChange,
   onEvent,
@@ -94,16 +94,24 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
   const [reduceMotionPref, setReduceMotionPref] = useState(false);
   const [hapticPref, setHapticPref] = useState(false);
 
-  const filteredProjects = PROJECTS.filter(
-    (p) =>
-      p.name.toLowerCase().includes(projectQuery.toLowerCase()) ||
-      p.path.toLowerCase().includes(projectQuery.toLowerCase())
+  const filteredProjects = useMemo(
+    () =>
+      PROJECTS.filter(
+        (p) =>
+          p.name.toLowerCase().includes(projectQuery.toLowerCase()) ||
+          p.path.toLowerCase().includes(projectQuery.toLowerCase())
+      ),
+    [projectQuery]
   );
 
-  const filteredSessions = SESSIONS.filter(
-    (s) =>
-      s.title.toLowerCase().includes(sessionQuery.toLowerCase()) ||
-      s.project.toLowerCase().includes(sessionQuery.toLowerCase())
+  const filteredSessions = useMemo(
+    () =>
+      SESSIONS.filter(
+        (s) =>
+          s.title.toLowerCase().includes(sessionQuery.toLowerCase()) ||
+          s.project.toLowerCase().includes(sessionQuery.toLowerCase())
+      ),
+    [sessionQuery]
   );
 
   const switchTab = (tab: MobileNavTab, logMsg?: string) => {
@@ -123,9 +131,12 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
         aria-hidden="true"
       />
 
-      {/* 6.67-inch Slim-Bezel 20:9 Android Chassis */}
-      <div className="relative rounded-[38px] border-[7px] border-[#1b1b22] bg-[#101014] p-[1px] shadow-[0_32px_80px_-18px_rgba(0,0,0,0.9)] ring-1 ring-white/15">
-        <div className="relative flex h-[610px] flex-col overflow-hidden rounded-[31px] bg-[#09090B] text-white">
+      {/* 6.67-inch Slim-Bezel 20:9 Android Chassis (contain: layout paint isolates inner scroll) */}
+      <div className="relative rounded-[38px] border-[7px] border-[#1b1b22] bg-[#101014] p-[1px] shadow-2xl ring-1 ring-white/15">
+        <div
+          className="relative flex h-[610px] flex-col overflow-hidden rounded-[31px] bg-[#09090B] text-white"
+          style={{ contain: 'layout paint' }}
+        >
           {/* Android Status Bar */}
           <div className="flex items-center justify-between bg-[#141418] px-5 pt-2.5 pb-1.5 text-[10px] font-semibold text-white/90">
             <span className="tabular-nums">12:09</span>
@@ -141,7 +152,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
           <div className="phone-scroll flex-1 overflow-y-auto pb-24">
             <AnimatePresence mode="wait">
               {activeTab === 'workspace' && (
-                <motion.div
+                <m.div
                   key="workspace"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -477,11 +488,11 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
                       ))}
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               )}
 
               {activeTab === 'projects' && (
-                <motion.div
+                <m.div
                   key="projects"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -609,11 +620,11 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
                       </button>
                     ))}
                   </div>
-                </motion.div>
+                </m.div>
               )}
 
               {activeTab === 'sessions' && (
-                <motion.div
+                <m.div
                   key="sessions"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -696,11 +707,11 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
                       ))}
                     </div>
                   )}
-                </motion.div>
+                </m.div>
               )}
 
               {activeTab === 'settings' && (
-                <motion.div
+                <m.div
                   key="settings"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -879,14 +890,14 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
                       <ChevronRight className="h-3.5 w-3.5 text-white/40" aria-hidden="true" />
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
 
           {/* Floating Pill Bottom Capsule (expands whichever tab is active, matching referensi_2.mp4) */}
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center gap-2 px-3">
-            <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1C1C22]/95 p-1.5 shadow-2xl backdrop-blur-md">
+            <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/12 bg-[#1a1a22]/96 p-1.5 shadow-xl">
               {(
                 [
                   {
@@ -947,4 +958,6 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = ({
       </div>
     </div>
   );
-};
+});
+
+FilumMobilePhone.displayName = 'FilumMobilePhone';

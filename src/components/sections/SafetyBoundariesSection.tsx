@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { FolderLock, KeyRound, ShieldAlert } from 'lucide-react';
 import { SectionEyebrow } from '../ui/Primitives';
 import { EASE_CINEMATIC, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
@@ -65,7 +65,7 @@ export const SafetyBoundariesSection: React.FC = () => {
         {BOUNDARIES.map((item, idx) => {
           const Icon = item.icon;
           return (
-            <motion.article
+            <m.article
               key={item.title}
               initial={{ opacity: 0, y: 28, scale: 0.985 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -97,10 +97,12 @@ export const SafetyBoundariesSection: React.FC = () => {
                   </div>
                 ))}
               </div>
-            </motion.article>
+            </m.article>
           );
         })}
       </div>
     </section>
   );
 };
+
+export default SafetyBoundariesSection;

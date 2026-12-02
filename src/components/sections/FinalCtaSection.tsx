@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
 import {
   ANDROID_DOWNLOAD_URL,
@@ -43,7 +43,7 @@ export const FinalCtaSection: React.FC = () => {
             </p>
           </SweepReveal>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={REVEAL_VIEWPORT}
@@ -90,11 +90,11 @@ export const FinalCtaSection: React.FC = () => {
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </MagneticButton>
-          </motion.div>
+          </m.div>
         </div>
       </GlassReveal>
 
-      <motion.footer
+      <m.footer
         initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={REVEAL_VIEWPORT}
@@ -103,7 +103,9 @@ export const FinalCtaSection: React.FC = () => {
       >
         <span>© 2026 Filum · Open-Source MIT License</span>
         <span>Runs locally on Windows · Android</span>
-      </motion.footer>
+      </m.footer>
     </section>
   );
 };
+
+export default FinalCtaSection;

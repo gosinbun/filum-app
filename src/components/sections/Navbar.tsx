@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { FilumActionButton, FilumBrandLockup, IntroPhase } from '../ui/Primitives';
 import { EASE_CINEMATIC, MagneticButton } from '../ui/MotionPrimitives';
@@ -57,15 +57,15 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
       </a>
 
       {/* Sticky Frosted Glass Backdrop (borderless at top, deepens softly on scroll) */}
-      <motion.div
+      <m.div
         initial={skipIntro ? { opacity: 1 } : { opacity: 0 }}
         animate={{ opacity: showChrome ? 1 : 0 }}
         transition={{ duration: 0.65, ease: EASE_CINEMATIC }}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transition-[background-color,box-shadow] duration-300 ${
           scrolled
-            ? 'bg-[#0f0f0f]/78 shadow-[0_14px_40px_-14px_rgba(0,0,0,0.9)] backdrop-blur-xl'
-            : 'bg-transparent backdrop-blur-0'
+            ? 'bg-[#0f0f0f]/86 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.85)] backdrop-blur-md'
+            : 'bg-transparent'
         }`}
       />
 
@@ -77,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
         <div className="flex items-center justify-start">
           <div className="hidden items-center gap-5 md:flex lg:gap-7">
             {LEFT_LINKS.map((link, i) => (
-              <motion.a
+              <m.a
                 key={link.label}
                 href={link.href}
                 initial={skipIntro ? { opacity: 1, x: 0 } : { opacity: 0, x: 14 }}
@@ -94,13 +94,13 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
                 className="text-sm font-medium text-white/70 transition-colors hover:text-white"
               >
                 {link.label}
-              </motion.a>
+              </m.a>
             ))}
           </div>
         </div>
 
         {/* Center Brand Lockup: Pops dead-center -> reveals wordmark -> glides up into sticky navbar */}
-        <motion.div
+        <m.div
           initial={
             skipIntro
               ? { y: 0, scale: 1 }
@@ -126,13 +126,13 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
           >
             <FilumBrandLockup phase={introPhase} skipIntro={skipIntro} />
           </a>
-        </motion.div>
+        </m.div>
 
         {/* Right Navigation Group + CTA (Desktop) & Menu Button (Mobile) */}
         <div className="flex items-center justify-end">
           <div className="hidden items-center gap-4 md:flex lg:gap-6">
             {RIGHT_LINKS.map((link, i) => (
-              <motion.a
+              <m.a
                 key={link.label}
                 href={link.href}
                 initial={skipIntro ? { opacity: 1, x: 0 } : { opacity: 0, x: -14 }}
@@ -145,10 +145,10 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
                 className="text-sm font-medium text-white/70 transition-colors hover:text-white"
               >
                 {link.label}
-              </motion.a>
+              </m.a>
             ))}
 
-            <motion.div
+            <m.div
               initial={skipIntro ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.94, x: -12 }}
               animate={
                 showChrome
@@ -164,10 +164,10 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
               <MagneticButton strength={0.26} maxOffset={9}>
                 <FilumActionButton label="Get Filum" href="#setup" compact />
               </MagneticButton>
-            </motion.div>
+            </m.div>
           </div>
 
-          <motion.button
+          <m.button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
@@ -178,14 +178,14 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white md:hidden cursor-pointer"
           >
             {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-          </motion.button>
+          </m.button>
         </div>
       </nav>
 
       {/* Mobile Sticky Dropdown Drawer */}
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -209,7 +209,7 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
                 </div>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </header>

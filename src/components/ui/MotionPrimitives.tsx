@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import {
-  motion,
+  m,
   useInView,
   useMotionValue,
   useReducedMotion,
@@ -46,7 +46,7 @@ export const SweepReveal: React.FC<SweepRevealProps> = ({
   className = '',
   style,
   delay = 0,
-  duration = 0.82,
+  duration = 0.78,
   y = 14,
   active,
   direction = 'left',
@@ -69,7 +69,7 @@ export const SweepReveal: React.FC<SweepRevealProps> = ({
 
   return (
     <span ref={ref} className={`block ${className}`}>
-      <motion.span
+      <m.span
         initial={hidden}
         animate={isVisible ? visible : hidden}
         transition={{ duration, delay: isVisible ? delay : 0, ease: EASE_CINEMATIC }}
@@ -77,7 +77,7 @@ export const SweepReveal: React.FC<SweepRevealProps> = ({
         style={style}
       >
         {children}
-      </motion.span>
+      </m.span>
     </span>
   );
 };
@@ -92,14 +92,14 @@ interface GlassRevealProps {
 }
 
 /**
- * Scroll/mount reveal safe for backdrop-filter liquid-glass cards (transform + opacity only).
+ * Compositor-only scroll/mount reveal (transform + opacity only).
  */
 export const GlassReveal: React.FC<GlassRevealProps> = ({
   children,
   className = '',
   delay = 0,
-  duration = 0.78,
-  y = 28,
+  duration = 0.72,
+  y = 24,
   active,
 }) => {
   const hidden = { opacity: 0, y, scale: 0.985 };
@@ -107,19 +107,19 @@ export const GlassReveal: React.FC<GlassRevealProps> = ({
 
   if (active !== undefined) {
     return (
-      <motion.div
+      <m.div
         initial={hidden}
         animate={active ? visible : hidden}
         transition={{ duration, delay: active ? delay : 0, ease: EASE_CINEMATIC }}
         className={className}
       >
         {children}
-      </motion.div>
+      </m.div>
     );
   }
 
   return (
-    <motion.div
+    <m.div
       initial={hidden}
       whileInView={visible}
       viewport={REVEAL_VIEWPORT}
@@ -127,25 +127,23 @@ export const GlassReveal: React.FC<GlassRevealProps> = ({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 };
 
 interface SectionTransitionProps {
   children: React.ReactNode;
   className?: string;
-  /** Disable entrance blur for the very first hero section so above-the-fold stays razor-sharp at scrollY=0 */
   blurIn?: boolean;
-  /** Disable exit blur for the final footer section */
   blurOut?: boolean;
-  /** Render soft violet mist bridge above section seam */
   showMistBridge?: boolean;
+  defer?: boolean;
 }
 
 /**
- * Viewport-edge depth-of-field blur transition between sections:
- * Uses separate entrance (bottom 26% edge) and exit (top 26% edge) scroll observers so a section
- * is ALWAYS razor-sharp (filter: none, opacity: 1) while in the active reading zone, regardless of height.
+ * Compositor-only smooth transition between sections:
+ * Animates strictly GPU opacity + translateY across viewport edges (zero full-section filter:blur rasterization),
+ * paired with a zero-blur static radial mist bridge so mid/low-end devices stay locked at 60fps.
  */
 export const SectionTransition: React.FC<SectionTransitionProps> = ({
   children,
@@ -153,6 +151,7 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
   blurIn = true,
   blurOut = true,
   showMistBridge = true,
+  defer = false,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
@@ -167,25 +166,14 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
     offset: ['end 0.28', 'end start'],
   });
 
-  const enter = useSpring(enterRaw, { stiffness: 200, damping: 32, mass: 0.3 });
-  const exit = useSpring(exitRaw, { stiffness: 200, damping: 32, mass: 0.3 });
-
-  const filter = useTransform([enter, exit], ([en, ex]: number[]) => {
-    if (prefersReduced) return 'none';
-    const inBlur = blurIn ? Math.pow(1 - Math.max(0, Math.min(1, en)), 2) * 9 : 0;
-    const outBlur = blurOut ? Math.pow(Math.max(0, Math.min(1, ex)), 2) * 8 : 0;
-    const px = Math.max(inBlur, outBlur);
-    return px < 0.25 ? 'none' : `blur(${px.toFixed(2)}px)`;
-  });
-
-  const opacity = useTransform([enter, exit], ([en, ex]: number[]) => {
+  const opacity = useTransform([enterRaw, exitRaw], ([en, ex]: number[]) => {
     if (prefersReduced) return 1;
-    const inAlpha = blurIn ? 0.38 + Math.max(0, Math.min(1, en)) * 0.62 : 1;
+    const inAlpha = blurIn ? 0.35 + Math.max(0, Math.min(1, en)) * 0.65 : 1;
     const outAlpha = blurOut ? 1 - Math.max(0, Math.min(1, ex)) * 0.5 : 1;
     return Math.min(inAlpha, outAlpha);
   });
 
-  const y = useTransform([enter, exit], ([en, ex]: number[]) => {
+  const y = useTransform([enterRaw, exitRaw], ([en, ex]: number[]) => {
     if (prefersReduced) return 0;
     const inY = blurIn ? (1 - Math.max(0, Math.min(1, en))) * 18 : 0;
     const outY = blurOut ? -Math.max(0, Math.min(1, ex)) * 12 : 0;
@@ -193,21 +181,21 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
   });
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className={`relative ${defer ? 'section-defer' : ''} ${className}`}>
       {showMistBridge && (
         <div
           aria-hidden="true"
-          className="pointer-events-none mx-auto -mb-10 h-20 w-full max-w-4xl rounded-full blur-[64px]"
+          className="pointer-events-none mx-auto -mb-10 h-24 w-full max-w-4xl"
           style={{
             background:
-              'radial-gradient(ellipse 65% 100% at 50% 50%, rgba(101, 68, 183, 0.16) 0%, rgba(59, 40, 107, 0.10) 48%, transparent 100%)',
+              'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(101, 68, 183, 0.12) 0%, rgba(59, 40, 107, 0.06) 45%, rgba(15, 15, 15, 0) 100%)',
           }}
         />
       )}
 
-      <motion.div style={prefersReduced ? undefined : { filter, opacity, y }}>
+      <m.div style={prefersReduced ? undefined : { opacity, y }}>
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 };
@@ -220,8 +208,7 @@ interface MagneticButtonProps {
 }
 
 /**
- * Tactile magnetic hover wrapper that smoothly attracts buttons toward the pointer
- * on desktop fine-pointer devices and springs cleanly back to rest on leave.
+ * Tactile magnetic hover wrapper using GPU spring transforms on fine-pointer devices.
  */
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
@@ -255,7 +242,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   };
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -263,6 +250,6 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       className={`inline-flex ${className}`}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 };
