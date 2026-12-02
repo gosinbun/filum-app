@@ -366,8 +366,8 @@ function createStaticFilumScreenTexture(maxAnisotropy: number): THREE.CanvasText
 }
 
 /**
- * Silky matte-frosted Google Pixel 10 Pro Moonstone (cool slate blue-gray) backplate texture
- * with tone-on-tone metallic Filum emblem.
+ * Silky matte-frosted Google Pixel 10 Pro Moonstone (cool blue-gray slate) backplate texture
+ * with authentic glossy dark-chrome Google "G" mark & subtle AO shadow under the camera bar.
  */
 function createMoonstoneBackplateTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -375,33 +375,144 @@ function createMoonstoneBackplateTexture(): THREE.CanvasTexture {
   c.height = 1024;
   const ctx = c.getContext('2d')!;
 
-  // Authentic Moonstone cool blue-gray frosted glass gradient
+  // Authentic Moonstone cool blue-gray frosted glass gradient (matches reference photo)
   const grad = ctx.createLinearGradient(0, 0, 512, 1024);
-  grad.addColorStop(0, '#9fa8ba');
-  grad.addColorStop(0.45, '#8c96ab');
-  grad.addColorStop(1, '#758096');
+  grad.addColorStop(0, '#9aa4b7');
+  grad.addColorStop(0.5, '#8e98ac');
+  grad.addColorStop(1, '#7e889c');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 1024);
 
-  // Subtle satin frosted studio sheen
-  const sheen = ctx.createRadialGradient(340, 320, 20, 280, 420, 460);
-  sheen.addColorStop(0, 'rgba(225, 232, 248, 0.34)');
-  sheen.addColorStop(0.55, 'rgba(155, 124, 232, 0.14)');
+  // Subtle satin frosted highlight
+  const sheen = ctx.createRadialGradient(280, 380, 30, 260, 480, 480);
+  sheen.addColorStop(0, 'rgba(226, 233, 247, 0.22)');
+  sheen.addColorStop(0.6, 'rgba(155, 124, 232, 0.08)');
   sheen.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, 512, 1024);
 
-  // Subtle tone-on-tone Filum Twin-Wave Monolith emblem centered on Moonstone rear glass
+  // Soft realistic ambient-occlusion drop shadow cast directly beneath the protruding horizontal camera bar
+  // Camera bar center is at y = +2.00 in world units (out of PHONE_H = 6.08 -> ~17.1% from top = 175px)
   ctx.save();
-  ctx.translate(256, 560);
-  ctx.scale(0.38, 0.38);
-  ctx.translate(-128, -128);
-  ctx.fillStyle = 'rgba(236, 241, 252, 0.56)';
-  const filumMark = new Path2D(
-    'M 63.0 232.0 A 39.0 39.0 0 0 1 24.0 193.0 V 68.0 A 44.0 44.0 0 0 1 68.0 24.0 H 188.0 A 44.0 44.0 0 0 1 232.0 68.0 V 188.0 A 44.0 44.0 0 0 1 188.0 232.0 H 154.0 V 161.0 A 9.0 9.0 0 0 1 163.0 152.0 H 165.0 A 17.0 17.0 0 0 0 165.0 118.0 H 162.0 A 42.0 42.0 0 0 0 120.0 160.0 V 232.0 H 97.0 V 106.0 A 13.0 13.0 0 0 1 110.0 93.0 H 183.0 A 17.0 17.0 0 0 0 183.0 59.0 H 110.0 A 47.0 47.0 0 0 0 63.0 106.0 Z'
-  );
-  ctx.fill(filumMark);
+  const aoGrad = ctx.createLinearGradient(0, 205, 0, 296);
+  aoGrad.addColorStop(0, 'rgba(22, 26, 36, 0.42)');
+  aoGrad.addColorStop(0.45, 'rgba(22, 26, 36, 0.16)');
+  aoGrad.addColorStop(1, 'rgba(22, 26, 36, 0)');
+  ctx.fillStyle = aoGrad;
+  ctx.beginPath();
+  ctx.roundRect(22, 166, 468, 126, 63);
+  ctx.fill();
   ctx.restore();
+
+  // Official Glossy Dark-Chrome Google "G" Logo centered dead-middle on the Moonstone backplate
+  ctx.save();
+  ctx.translate(256, 512);
+  ctx.scale(4.2, 4.2);
+  ctx.translate(-12, -12);
+  const gGrad = ctx.createLinearGradient(2, 2, 22, 22);
+  gGrad.addColorStop(0, '#5a6372');
+  gGrad.addColorStop(0.42, '#2d323c');
+  gGrad.addColorStop(0.7, '#1f232b');
+  gGrad.addColorStop(1, '#4c5565');
+  ctx.fillStyle = gGrad;
+  const googleG = new Path2D(
+    'M21.35 11.1H12v3.2h5.35c-.45 2.3-2.35 3.9-5.35 3.9a6.2 6.2 0 1 1 0-12.4c1.65 0 3.1.62 4.2 1.63l2.42-2.42A9.6 9.6 0 1 0 12 21.6c5.55 0 9.6-3.9 9.6-9.4 0-.38-.08-.75-.25-1.1z'
+  );
+  ctx.fill(googleG);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Multi-coated optical sapphire camera lens texture (deep obsidian glass + blue/magenta/violet AR glint).
+ */
+function createCameraLensTexture(isPeriscope = false): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+
+  ctx.fillStyle = '#07080d';
+  ctx.fillRect(0, 0, 128, 128);
+
+  if (isPeriscope) {
+    // Rounded-rectangular telephoto prism cavity with subtle blue-violet optical reflection
+    fillRoundRect(ctx, 18, 14, 92, 100, 20, '#0d1020', '#24293d', 3);
+    const pGrad = ctx.createRadialGradient(54, 52, 4, 64, 64, 48);
+    pGrad.addColorStop(0, 'rgba(139, 92, 246, 0.78)');
+    pGrad.addColorStop(0.35, 'rgba(59, 130, 246, 0.52)');
+    pGrad.addColorStop(0.7, 'rgba(30, 20, 62, 0.45)');
+    pGrad.addColorStop(1, 'rgba(6, 8, 14, 0.95)');
+    fillRoundRect(ctx, 24, 20, 80, 88, 16, pGrad);
+    // Tiny inner glint crescent
+    ctx.fillStyle = 'rgba(216, 180, 254, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(52, 46, 14, 8, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Concentric machined aperture rings
+    const outerGrad = ctx.createRadialGradient(64, 64, 18, 64, 64, 62);
+    outerGrad.addColorStop(0, '#090a12');
+    outerGrad.addColorStop(0.62, '#131622');
+    outerGrad.addColorStop(0.78, '#090a10');
+    outerGrad.addColorStop(0.92, '#222736');
+    outerGrad.addColorStop(1, '#08090d');
+    ctx.fillStyle = outerGrad;
+    ctx.beginPath();
+    ctx.arc(64, 64, 62, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner blue-magenta-violet anti-reflective glass coating (matches reference photo!)
+    const opticGrad = ctx.createRadialGradient(54, 52, 3, 64, 64, 34);
+    opticGrad.addColorStop(0, 'rgba(167, 139, 250, 0.85)');
+    opticGrad.addColorStop(0.28, 'rgba(56, 128, 255, 0.72)');
+    opticGrad.addColorStop(0.55, 'rgba(192, 72, 180, 0.48)');
+    opticGrad.addColorStop(0.85, 'rgba(18, 22, 42, 0.9)');
+    opticGrad.addColorStop(1, '#07080e');
+    ctx.fillStyle = opticGrad;
+    ctx.beginPath();
+    ctx.arc(64, 64, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tiny bright aperture highlight
+    ctx.fillStyle = 'rgba(224, 231, 255, 0.65)';
+    ctx.beginPath();
+    ctx.ellipse(50, 48, 9, 5, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Textured Fresnel crystal glass LED flash matching Pixel 10 Pro right-side flash.
+ */
+function createFlashTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d')!;
+  const grad = ctx.createRadialGradient(28, 26, 2, 32, 32, 30);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.45, '#f4efe2');
+  grad.addColorStop(0.82, '#cfc8b8');
+  grad.addColorStop(1, '#8c8a86');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+
+  // Subtle concentric Fresnel rings
+  ctx.strokeStyle = 'rgba(140, 134, 122, 0.35)';
+  ctx.lineWidth = 1.5;
+  [10, 17, 24].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(32, 32, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -703,13 +814,15 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
     backPlate.position.z = -PHONE_D / 2 - 0.002;
     bodyHolder.add(backPlate);
 
-    // 5. SIGNATURE GOOGLE PIXEL 10 PRO HORIZONTAL PILL CAMERA BAR (Upper Rear Floating Visor!)
-    const barW = 2.38;
-    const barH = 0.84;
-    const barR = 0.42;
+    // 5. EXACT GOOGLE PIXEL 10 PRO MOONSTONE ASYMMETRIC HORIZONTAL CAMERA BAR (Matches Reference Photo!)
+    // Viewing backplate at rotY = PI: local +X = Viewer LEFT, local -X = Viewer RIGHT.
+    const barW = 2.66;
+    const barH = 0.88;
+    const barR = 0.44;
     const barDepth = 0.11;
-    const barY = 1.84;
+    const barY = 2.0;
 
+    // Outer Polished Moonstone Metallic Stadium Rim
     const visorShape = createRoundedRectShape(barW, barH, barR);
     const visorGeo = new THREE.ExtrudeGeometry(visorShape, {
       depth: barDepth,
@@ -717,7 +830,7 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
       bevelThickness: 0.022,
       bevelSize: 0.022,
       bevelSegments: 4,
-      curveSegments: 20,
+      curveSegments: 24,
     });
     visorGeo.center();
     geometriesToDispose.push(visorGeo);
@@ -725,7 +838,7 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
     const visorMetalMat = new THREE.MeshStandardMaterial({
       color: 0xc2cbd9,
       metalness: 0.92,
-      roughness: 0.15,
+      roughness: 0.16,
       envMapIntensity: 1.75,
     });
     materialsToDispose.push(visorMetalMat);
@@ -733,102 +846,168 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
     visorHousing.position.set(0, barY, -PHONE_D / 2 - barDepth / 2 - 0.01);
     bodyHolder.add(visorHousing);
 
-    // Inner Recessed Glossy Jet-Black Pill Glass inside the Moonstone Camera Bar
-    const pillGlassGeo = createRoundedPlaneGeometry(barW - 0.22, barH - 0.2, barR - 0.1);
+    // Satin Moonstone Metallic Top Face of the Bar (exposed cleanly on the RIGHT side around Flash & Temp Sensor!)
+    const visorFaceZ = -PHONE_D / 2 - barDepth - 0.034;
+    const satinDeckGeo = createRoundedPlaneGeometry(barW - 0.06, barH - 0.06, barR - 0.03);
+    geometriesToDispose.push(satinDeckGeo);
+    const satinDeckMat = new THREE.MeshStandardMaterial({
+      color: 0x838d9f,
+      metalness: 0.48,
+      roughness: 0.36,
+      envMapIntensity: 1.3,
+    });
+    materialsToDispose.push(satinDeckMat);
+    const satinDeck = new THREE.Mesh(satinDeckGeo, satinDeckMat);
+    satinDeck.rotation.y = Math.PI;
+    satinDeck.position.set(0, barY, visorFaceZ);
+    bodyHolder.add(satinDeck);
+
+    // Asymmetric Glossy Jet-Black Camera Glass Pill — FLUSH LEFT (~72% of bar width, covers ONLY the 3 cameras!)
+    const pillW = 1.88;
+    const pillH = 0.78;
+    const pillR = 0.39;
+    const pillX = 0.34; // viewer LEFT (+X at rotY=PI), leaving exposed Moonstone metallic deck on viewer RIGHT (-X)
+    const pillGlassGeo = createRoundedPlaneGeometry(pillW, pillH, pillR);
     geometriesToDispose.push(pillGlassGeo);
     const pillGlassMat = new THREE.MeshStandardMaterial({
-      color: 0x08080c,
-      metalness: 0.45,
+      color: 0x090a0e,
+      metalness: 0.38,
       roughness: 0.06,
-      envMapIntensity: 2.1,
+      envMapIntensity: 1.9,
     });
     materialsToDispose.push(pillGlassMat);
     const pillGlass = new THREE.Mesh(pillGlassGeo, pillGlassMat);
     pillGlass.rotation.y = Math.PI;
-    pillGlass.position.set(0, barY, -PHONE_D / 2 - barDepth - 0.034);
+    pillGlass.position.set(pillX, barY, visorFaceZ - 0.004);
     bodyHolder.add(pillGlass);
 
-    // Triple Pro Camera Optics + Periscope Prism + Dual-Tone LED Flash + Temperature Sensor
-    const lensBezelGeo = new THREE.CylinderGeometry(0.185, 0.195, 0.032, 28);
-    const lensGlassGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.038, 28);
-    const lensCoreGeo = new THREE.CylinderGeometry(0.062, 0.062, 0.044, 22);
-    const periscopeGeo = new THREE.BoxGeometry(0.17, 0.14, 0.044);
-    const flashGeo = new THREE.CylinderGeometry(0.068, 0.068, 0.022, 20);
-    const tempSensorGeo = new THREE.CylinderGeometry(0.046, 0.046, 0.022, 18);
+    // Multi-Coated Camera Lens Textures + Crystal Flash Texture
+    const roundLensTex = createCameraLensTexture(false);
+    const periscopeTex = createCameraLensTexture(true);
+    const flashTex = createFlashTexture();
+
+    const smallBezelGeo = new THREE.RingGeometry(0.125, 0.16, 28);
+    const smallOpticGeo = new THREE.CircleGeometry(0.132, 28);
+    const largeBezelGeo = new THREE.RingGeometry(0.2, 0.255, 32);
+    const largeOpticGeo = new THREE.CircleGeometry(0.205, 32);
+    const periOpticGeo = createRoundedPlaneGeometry(0.25, 0.27, 0.055);
+    const tinyDotGeo = new THREE.CircleGeometry(0.022, 16);
+    const flashRingGeo = new THREE.RingGeometry(0.118, 0.134, 28);
+    const flashDiscGeo = new THREE.CircleGeometry(0.122, 28);
+    const tempDiscGeo = new THREE.CircleGeometry(0.122, 28);
     geometriesToDispose.push(
-      lensBezelGeo,
-      lensGlassGeo,
-      lensCoreGeo,
-      periscopeGeo,
-      flashGeo,
-      tempSensorGeo
+      smallBezelGeo,
+      smallOpticGeo,
+      largeBezelGeo,
+      largeOpticGeo,
+      periOpticGeo,
+      tinyDotGeo,
+      flashRingGeo,
+      flashDiscGeo,
+      tempDiscGeo
     );
 
-    const lensBezelMat = new THREE.MeshStandardMaterial({
-      color: 0x3b4152,
-      metalness: 0.92,
-      roughness: 0.18,
-    });
-    const sapphireLensMat = new THREE.MeshStandardMaterial({
-      color: 0x131126,
-      metalness: 0.94,
-      roughness: 0.05,
-      envMapIntensity: 2.3,
-    });
-    const opticIrisMat = new THREE.MeshStandardMaterial({
-      color: 0x4f389c,
-      metalness: 0.9,
-      roughness: 0.1,
-      emissive: new THREE.Color(0x2a1c5c),
-      emissiveIntensity: 0.65,
-    });
-    const flashMat = new THREE.MeshStandardMaterial({
-      color: 0xfff3db,
-      emissive: new THREE.Color(0xfff0d0),
-      emissiveIntensity: 0.4,
-      roughness: 0.2,
-    });
-    const tempMat = new THREE.MeshStandardMaterial({
-      color: 0x4f5669,
-      metalness: 0.85,
+    const darkRingMat = new THREE.MeshStandardMaterial({
+      color: 0x202430,
+      metalness: 0.86,
       roughness: 0.22,
     });
-    materialsToDispose.push(lensBezelMat, sapphireLensMat, opticIrisMat, flashMat, tempMat);
-
-    const lensZ = -PHONE_D / 2 - barDepth - 0.038;
-
-    // Main Wide (+0.62) & Ultrawide (+0.16) circular sapphire lenses
-    [0.64, 0.16].forEach((lx) => {
-      const g = new THREE.Group();
-      g.position.set(lx, barY, lensZ);
-      g.rotation.x = Math.PI / 2;
-      g.add(new THREE.Mesh(lensBezelGeo, lensBezelMat));
-      g.add(new THREE.Mesh(lensGlassGeo, sapphireLensMat));
-      g.add(new THREE.Mesh(lensCoreGeo, opticIrisMat));
-      bodyHolder.add(g);
+    const roundOpticMat = new THREE.MeshStandardMaterial({
+      map: roundLensTex,
+      emissiveMap: roundLensTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.55,
+      metalness: 0.5,
+      roughness: 0.08,
+      envMapIntensity: 1.8,
     });
+    const periOpticMat = new THREE.MeshStandardMaterial({
+      map: periscopeTex,
+      emissiveMap: periscopeTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.55,
+      metalness: 0.5,
+      roughness: 0.08,
+      envMapIntensity: 1.8,
+    });
+    const dotMat = new THREE.MeshStandardMaterial({ color: 0x161820, roughness: 0.5 });
+    const flashBezelMat = new THREE.MeshStandardMaterial({
+      color: 0xd0d8e8,
+      metalness: 0.9,
+      roughness: 0.18,
+    });
+    const flashMat = new THREE.MeshStandardMaterial({
+      map: flashTex,
+      emissiveMap: flashTex,
+      emissive: new THREE.Color(0xfff8ea),
+      emissiveIntensity: 0.42,
+      roughness: 0.2,
+      metalness: 0.12,
+    });
+    const tempSensorMat = new THREE.MeshStandardMaterial({
+      color: 0x101218,
+      metalness: 0.2,
+      roughness: 0.26,
+    });
+    materialsToDispose.push(
+      darkRingMat,
+      roundOpticMat,
+      periOpticMat,
+      dotMat,
+      flashBezelMat,
+      flashMat,
+      tempSensorMat
+    );
 
-    // Iconic Pixel Pro Periscope Telephoto Lens (-0.34: square prism inside round sapphire bezel!)
-    const teleGroup = new THREE.Group();
-    teleGroup.position.set(-0.34, barY, lensZ);
-    const teleRing = new THREE.Mesh(lensBezelGeo, lensBezelMat);
-    teleRing.rotation.x = Math.PI / 2;
-    const teleGlass = new THREE.Mesh(lensGlassGeo, sapphireLensMat);
-    teleGlass.rotation.x = Math.PI / 2;
-    const telePrism = new THREE.Mesh(periscopeGeo, opticIrisMat);
-    teleGroup.add(teleRing, teleGlass, telePrism);
-    bodyHolder.add(teleGroup);
+    const lensZ = visorFaceZ - 0.008;
 
-    // Right Vertical Pair: LED Flash (top) + Temperature Sensor (bottom)
-    const flashMesh = new THREE.Mesh(flashGeo, flashMat);
-    flashMesh.rotation.x = Math.PI / 2;
-    flashMesh.position.set(-0.78, barY + 0.12, lensZ + 0.004);
-    bodyHolder.add(flashMesh);
+    // 1. Viewer LEFT (x = +0.86): Smaller Ultrawide Circular Lens
+    const uwRing = new THREE.Mesh(smallBezelGeo, darkRingMat);
+    uwRing.rotation.y = Math.PI;
+    uwRing.position.set(0.86, barY, lensZ);
+    const uwLens = new THREE.Mesh(smallOpticGeo, roundOpticMat);
+    uwLens.rotation.y = Math.PI;
+    uwLens.position.set(0.86, barY, lensZ - 0.002);
+    bodyHolder.add(uwRing, uwLens);
 
-    const tempMesh = new THREE.Mesh(tempSensorGeo, tempMat);
-    tempMesh.rotation.x = Math.PI / 2;
-    tempMesh.position.set(-0.78, barY - 0.12, lensZ + 0.004);
-    bodyHolder.add(tempMesh);
+    // 2. Viewer CENTER of Pill (x = +0.26): LARGEST Prominent Main Wide Lens
+    const mainRing = new THREE.Mesh(largeBezelGeo, darkRingMat);
+    mainRing.rotation.y = Math.PI;
+    mainRing.position.set(0.26, barY, lensZ);
+    const mainLens = new THREE.Mesh(largeOpticGeo, roundOpticMat);
+    mainLens.rotation.y = Math.PI;
+    mainLens.position.set(0.26, barY, lensZ - 0.002);
+    bodyHolder.add(mainRing, mainLens);
+
+    // 3. Viewer RIGHT inside Pill (x = -0.24): Rounded-Square 5x Periscope Telephoto Prism
+    const periLens = new THREE.Mesh(periOpticGeo, periOpticMat);
+    periLens.rotation.y = Math.PI;
+    periLens.position.set(-0.24, barY, lensZ - 0.002);
+    bodyHolder.add(periLens);
+
+    // Pinpoint Microphone + Laser AF sensor dots inside the black pill
+    const micDot = new THREE.Mesh(tinyDotGeo, dotMat);
+    micDot.rotation.y = Math.PI;
+    micDot.position.set(0.58, barY - 0.24, lensZ - 0.002);
+    const laserDot = new THREE.Mesh(tinyDotGeo, dotMat);
+    laserDot.rotation.y = Math.PI;
+    laserDot.position.set(-0.48, barY + 0.01, lensZ - 0.002);
+    bodyHolder.add(micDot, laserDot);
+
+    // 4. EXPOSED RIGHT MOONSTONE METALLIC DECK (Viewer RIGHT, local x = -0.94):
+    //    Top = Crystal LED Flash | Bottom = Equal-Size Matte Jet-Black Temperature Sensor!
+    const deckZ = visorFaceZ - 0.005;
+    const flashRing = new THREE.Mesh(flashRingGeo, flashBezelMat);
+    flashRing.rotation.y = Math.PI;
+    flashRing.position.set(-0.94, barY + 0.168, deckZ);
+    const flashDisc = new THREE.Mesh(flashDiscGeo, flashMat);
+    flashDisc.rotation.y = Math.PI;
+    flashDisc.position.set(-0.94, barY + 0.168, deckZ - 0.002);
+
+    const tempDisc = new THREE.Mesh(tempDiscGeo, tempSensorMat);
+    tempDisc.rotation.y = Math.PI;
+    tempDisc.position.set(-0.94, barY - 0.168, deckZ - 0.002);
+    bodyHolder.add(flashRing, flashDisc, tempDisc);
 
     // Exact Pixel-to-World Camera Resize Handler (0.00px alignment with 2D DOM at rot = 0)
     const updateSize = () => {
@@ -879,6 +1058,9 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
       materialsToDispose.forEach((m) => m.dispose());
       screenTex.dispose();
       backTex.dispose();
+      roundLensTex.dispose();
+      periscopeTex.dispose();
+      flashTex.dispose();
       envMap.dispose();
       renderer.dispose();
       if (domEl.parentNode === container) {
