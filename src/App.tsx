@@ -68,6 +68,20 @@ export const App: React.FC = () => {
     };
   }, [skipIntro]);
 
+  // Detect mid/low-end hardware once on mount to enable adaptive lightweight glass on moving rails
+  useEffect(() => {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const lowCores = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4;
+    const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4;
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    if (lowCores || lowMemory || isCoarse) {
+      document.documentElement.classList.add('perf-lite');
+    }
+    return () => {
+      document.documentElement.classList.remove('perf-lite');
+    };
+  }, []);
+
   // Warm-preload below-the-fold chunks during browser idle time after first paint
   useEffect(() => {
     const preload = () => {

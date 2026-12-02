@@ -104,7 +104,7 @@ export const WorkflowHorizontalSection: React.FC = () => {
   });
 
   const cardWidthClass =
-    'liquid-glass flex w-[84vw] max-w-[460px] shrink-0 flex-col justify-between rounded-[28px] p-5 sm:w-[460px] lg:w-[500px] lg:p-6';
+    'liquid-glass liquid-glass-rail flex w-[84vw] max-w-[460px] shrink-0 flex-col justify-between rounded-[28px] p-5 sm:w-[460px] lg:w-[500px] lg:p-6';
 
   return (
     <section
