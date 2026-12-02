@@ -174,7 +174,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
             </div>
 
           {/* Scrollable App Viewport */}
-          <div className="phone-scroll flex-1 overflow-y-auto pb-24">
+          <div className="phone-scroll flex-1 overflow-y-auto pb-24" data-lenis-prevent>
             <AnimatePresence mode="wait">
               {activeTab === 'workspace' && (
                 <m.div

@@ -246,7 +246,12 @@ export const BackToTopButton: React.FC = () => {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const lenis = (window as Window & { __filumLenis?: { scrollTo: (t: number, opts?: { duration?: number }) => void } }).__filumLenis;
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.25 });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (

@@ -27,6 +27,20 @@
     }
   }
 
+  /* Prevent native CSS smooth scrolling from fighting Lenis inertia gliding */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
   @media (pointer: fine) {
     html {
       overscroll-behavior: none;

@@ -1,5 +1,6 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
+import Lenis from 'lenis';
 import { Navbar } from './components/sections/Navbar';
 import { HeroToConsoleStage } from './components/sections/HeroToConsoleStage';
 import { IntroPhase } from './components/ui/Primitives';
@@ -38,6 +39,7 @@ const SectionFallback: React.FC<{ minHeight: string }> = ({ minHeight }) => (
 
 export const App: React.FC = () => {
   const [route, setRoute] = useState<RoutePath>(resolveRoute);
+  const lenisRef = useRef<Lenis | null>(null);
 
   const [skipIntro, setSkipIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -49,6 +51,30 @@ export const App: React.FC = () => {
 
   const [introPhase, setIntroPhase] = useState<IntroPhase>(() => (skipIntro ? 'ready' : 'pop'));
 
+  // Lightweight inertia smooth scroll (Lenis) for gentle gliding after wheel/trackpad release
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const lenis = new Lenis({
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+      syncTouch: false,
+      anchors: { offset: -72 },
+      autoRaf: true,
+    });
+
+    lenisRef.current = lenis;
+    (window as Window & { __filumLenis?: Lenis }).__filumLenis = lenis;
+
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+      delete (window as Window & { __filumLenis?: Lenis }).__filumLenis;
+    };
+  }, []);
+
   const navigate = useCallback((next: RoutePath) => {
     if (window.location.pathname !== next) {
       window.history.pushState({}, '', next);
@@ -56,7 +82,12 @@ export const App: React.FC = () => {
     setSkipIntro(true);
     setIntroPhase('ready');
     setRoute(next);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+      window.requestAnimationFrame(() => lenisRef.current?.resize());
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, []);
 
   useEffect(() => {
@@ -64,7 +95,12 @@ export const App: React.FC = () => {
       setSkipIntro(true);
       setIntroPhase('ready');
       setRoute(resolveRoute());
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+        window.requestAnimationFrame(() => lenisRef.current?.resize());
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
