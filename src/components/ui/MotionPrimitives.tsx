@@ -4,9 +4,7 @@ import {
   useInView,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
-  useTransform,
 } from 'motion/react';
 
 export const EASE_CINEMATIC: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -141,9 +139,10 @@ interface SectionTransitionProps {
 }
 
 /**
- * Compositor-only smooth transition between sections:
- * Animates strictly GPU opacity + translateY across viewport edges (zero full-section filter:blur rasterization),
- * paired with a zero-blur static radial mist bridge so mid/low-end devices stay locked at 60fps.
+ * Lightweight IntersectionObserver section blur transition:
+ * Uses native off-main-thread visibility observation (ZERO per-frame scroll listeners!) to run a single
+ * brief focus dissolve (5px -> none, or 3px on perf-lite devices) when entering/exiting the viewport,
+ * then clears to `filter: none` via transitionEnd so GPU cost is zero while reading.
  */
 export const SectionTransition: React.FC<SectionTransitionProps> = ({
   children,
@@ -156,29 +155,14 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
 
-  const { scrollYProgress: enterRaw } = useScroll({
-    target: ref,
-    offset: ['start end', 'start 0.72'],
-  });
+  // Trigger once section crosses 10% into viewport; stay crisp throughout reading band
+  const inView = useInView(ref, { amount: 'some', margin: '-10% 0px -10% 0px' });
 
-  const { scrollYProgress: exitRaw } = useScroll({
-    target: ref,
-    offset: ['end 0.28', 'end start'],
-  });
+  const isLite =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('perf-lite');
+  const blurAmount = isLite ? 'blur(3px)' : 'blur(5px)';
 
-  const opacity = useTransform([enterRaw, exitRaw], ([en, ex]: number[]) => {
-    if (prefersReduced) return 1;
-    const inAlpha = blurIn ? 0.35 + Math.max(0, Math.min(1, en)) * 0.65 : 1;
-    const outAlpha = blurOut ? 1 - Math.max(0, Math.min(1, ex)) * 0.5 : 1;
-    return Math.min(inAlpha, outAlpha);
-  });
-
-  const y = useTransform([enterRaw, exitRaw], ([en, ex]: number[]) => {
-    if (prefersReduced) return 0;
-    const inY = blurIn ? (1 - Math.max(0, Math.min(1, en))) * 18 : 0;
-    const outY = blurOut ? -Math.max(0, Math.min(1, ex)) * 12 : 0;
-    return inY + outY;
-  });
+  const isSharp = prefersReduced || inView || (!blurIn && !blurOut);
 
   return (
     <div ref={ref} className={`relative ${defer ? 'section-defer' : ''} ${className}`}>
@@ -193,7 +177,28 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
         />
       )}
 
-      <m.div style={prefersReduced ? undefined : { opacity, y }}>
+      <m.div
+        initial={
+          prefersReduced || !blurIn
+            ? { opacity: 1, y: 0, filter: 'none' }
+            : { opacity: 0.45, y: 16, filter: blurAmount }
+        }
+        animate={
+          isSharp
+            ? {
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                transitionEnd: { filter: 'none' },
+              }
+            : {
+                opacity: 0.45,
+                y: 12,
+                filter: blurAmount,
+              }
+        }
+        transition={{ duration: 0.44, ease: EASE_CINEMATIC }}
+      >
         {children}
       </m.div>
     </div>

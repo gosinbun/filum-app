@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   m,
+  useInView,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -17,6 +18,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { SectionEyebrow } from '../ui/Primitives';
+import { EASE_CINEMATIC } from '../ui/MotionPrimitives';
 
 /**
  * Section 3: Pinned Vertical-to-Horizontal Scroll Deck optimized for 60fps on mid/low-end devices:
@@ -67,15 +69,12 @@ export const WorkflowHorizontalSection: React.FC = () => {
     offset: ['start start', 'end end'],
   });
 
-  const { scrollYProgress: enterRaw } = useScroll({
-    target: runwayRef,
-    offset: ['start end', 'start 0.62'],
-  });
-
-  const { scrollYProgress: exitRaw } = useScroll({
-    target: runwayRef,
-    offset: ['end 0.38', 'end start'],
-  });
+  // Lightweight IntersectionObserver focus transition: focuses cleanly once when entering
+  // and stays filter:none throughout the entire 310vh horizontal pin (ZERO scroll-tick blur cost)
+  const inFocus = useInView(runwayRef, { amount: 'some', margin: '-10% 0px -10% 0px' });
+  const isLite =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('perf-lite');
+  const blurAmount = isLite ? 'blur(3px)' : 'blur(5px)';
 
   // Crisp, low-latency spring strictly for the GPU horizontal translate
   const smoothProgress = useSpring(scrollYProgress, {
@@ -86,13 +85,6 @@ export const WorkflowHorizontalSection: React.FC = () => {
 
   const x = useTransform(smoothProgress, [0.04, 0.94], [0, -maxTranslate]);
   const progressBarScale = useTransform(smoothProgress, [0.04, 0.94], [0.25, 1]);
-
-  const stageOpacity = useTransform([enterRaw, exitRaw], ([en, ex]: number[]) => {
-    if (prefersReduced) return 1;
-    const inAlpha = 0.4 + Math.max(0, Math.min(1, en)) * 0.6;
-    const outAlpha = 1 - Math.max(0, Math.min(1, ex)) * 0.5;
-    return Math.min(inAlpha, outAlpha);
-  });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const clamped = Math.max(0, Math.min(0.999, (latest - 0.04) / 0.9));
@@ -132,7 +124,13 @@ export const WorkflowHorizontalSection: React.FC = () => {
         }
       >
         <m.div
-          style={prefersReduced ? undefined : { opacity: stageOpacity }}
+          initial={prefersReduced ? { opacity: 1, filter: 'none' } : { opacity: 0.45, filter: blurAmount }}
+          animate={
+            prefersReduced || inFocus
+              ? { opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }
+              : { opacity: 0.45, filter: blurAmount }
+          }
+          transition={{ duration: 0.44, ease: EASE_CINEMATIC }}
           className="mx-auto w-full max-w-6xl px-6"
         >
           {/* Top-Left [ Text ] Block matching user's wireframe */}
