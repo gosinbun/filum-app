@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   m,
   useMotionValueEvent,
@@ -26,8 +26,11 @@ import {
   X,
 } from 'lucide-react';
 import { FilumMobilePhone, MobileNavTab } from '../ui/FilumMobilePhone';
-import { IntroPhase, SectionEyebrow } from '../ui/Primitives';
+import { IntroPhase } from '../ui/Primitives';
 import { EASE_CINEMATIC, SweepReveal } from '../ui/MotionPrimitives';
+
+const loadPhone3DCanvas = () => import('../ui/FilumPhone3DCanvas');
+const FilumPhone3DCanvas = lazy(loadPhone3DCanvas);
 
 interface HeroToConsoleStageProps {
   introPhase: IntroPhase;
@@ -619,6 +622,15 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  // Warm-preload the lazy Three.js 3D phone chunk right after initial paint on desktop
+  useEffect(() => {
+    if (!isDesktop || prefersReduced) return;
+    const id = window.setTimeout(() => {
+      void loadPhone3DCanvas();
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [isDesktop, prefersReduced]);
+
   const pushEvent = useCallback((msg: string) => {
     setLiveEvents((prev) => [msg, ...prev.filter((item) => item !== msg)].slice(0, 3));
   }, []);
@@ -631,16 +643,16 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     [pushEvent]
   );
 
-  // Part A Scroll Progress: 520vh sticky runway (Monitor Dive -> Hand Interactive -> Open Release -> Long Fall)
+  // Part A Scroll Progress: 560vh sticky runway (Monitor Dive -> Reach & Grab -> Live Hold -> Release -> 360° 3D Fall)
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end'],
   });
 
   const p = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 30,
-    mass: 0.22,
+    stiffness: 185,
+    damping: 26,
+    mass: 0.28,
   });
 
   // Part B Scroll Progress: Section 2 catch animation as the stacked card enters from below
@@ -650,108 +662,95 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   });
 
   const catchP = useSpring(catchRaw, {
-    stiffness: 210,
-    damping: 28,
-    mass: 0.22,
+    stiffness: 200,
+    damping: 27,
+    mass: 0.24,
   });
 
-  // Phone is ONLY clickable during the Stage 2 "held in hand" window (0.28..0.47).
-  // Once user scrolls into release & tumbling fall (> 0.47), it locks static/non-interactive until caught in Section 2!
+  // Live DOM Phone is ONLY clickable during the Stage 3 "firmly held in hand" window (0.34..0.47).
+  // During reach-grab (< 0.34) and 360° Three.js gravity tumble (> 0.47), it is non-interactive until caught in Section 2!
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const canInteract = latest >= 0.28 && latest <= 0.47;
+    const canInteract = latest >= 0.34 && latest <= 0.47;
     if (canInteract !== handPhoneInteractiveRef.current) {
       handPhoneInteractiveRef.current = canInteract;
       setHandPhoneInteractive(canInteract);
     }
   });
 
-  // --- STAGE 0 -> 1: Forward Portal Dive INTO Monitor (0.00 -> 0.24) ---
-  // Aggressive 5.4x scale centered on the dark screen pushes the bezel & taskbar completely outside the viewport!
-  const cueOpacity = useTransform(p, [0.0, 0.06], [1, 0]);
-  const monitorScale = useTransform(p, [0.01, 0.14, 0.24], [1, 2.35, 5.4]);
-  const monitorY = useTransform(p, [0.01, 0.24], [0, 70]);
-  const monitorOpacity = useTransform(p, [0.0, 0.17, 0.24], [1, 1, 0]);
-  // Dark screen-entry vignette intensifies right as you cross through the monitor glass
-  const portalFlashOpacity = useTransform(p, [0.13, 0.19, 0.26], [0, 0.65, 0]);
+  // --- ACT 1: Forward Portal Dive INTO Windows 11 Monitor (0.00 -> 0.21) ---
+  const cueOpacity = useTransform(p, [0.0, 0.055], [1, 0]);
+  const monitorScale = useTransform(p, [0.008, 0.12, 0.21], [1, 2.35, 5.4]);
+  const monitorY = useTransform(p, [0.008, 0.21], [0, 72]);
+  const monitorOpacity = useTransform(p, [0.0, 0.15, 0.21], [1, 1, 0]);
+  const portalFlashOpacity = useTransform(p, [0.11, 0.17, 0.23], [0, 0.65, 0]);
 
-  // Floating side feature cards rush radially PAST camera edges to sell 3D forward camera motion!
-  const leftCardsFlyX = useTransform(p, [0.0, 0.18], [0, -420]);
-  const rightCardsFlyX = useTransform(p, [0.0, 0.18], [0, 420]);
-  const sideCardsScale = useTransform(p, [0.0, 0.18], [1, 1.55]);
-  const sideCardsOpacity = useTransform(p, [0.0, 0.14], [1, 0]);
+  // 6 floating side feature cards rush radially PAST camera edges to sell forward 3D motion
+  const leftCardsFlyX = useTransform(p, [0.0, 0.16], [0, -440]);
+  const rightCardsFlyX = useTransform(p, [0.0, 0.16], [0, 440]);
+  const sideCardsScale = useTransform(p, [0.0, 0.16], [1, 1.58]);
+  const sideCardsOpacity = useTransform(p, [0.0, 0.12], [1, 0]);
 
-  // --- STAGE 2: Back-Layer "Your Desk. / In Your Pocket." (0.23 -> 0.56) ---
-  const heroTextOpacity = useTransform(p, [0.23, 0.34, 0.48, 0.57], [0, 1, 1, 0]);
-  const heroTextY = useTransform(p, [0.23, 0.35, 0.48, 0.58], [48, 0, 0, -68]);
-  const heroTextScale = useTransform(p, [0.23, 0.35], [0.94, 1]);
+  // --- ACT 2 -> 3: Back-Layer "Your Desk. / In Your Pocket." (appears slowly behind reaching hand & 3D phone) ---
+  const heroTextOpacity = useTransform(p, [0.21, 0.33, 0.47, 0.56], [0, 1, 1, 0]);
+  const heroTextY = useTransform(p, [0.21, 0.34, 0.47, 0.57], [52, 0, 0, -72]);
+  const heroTextScale = useTransform(p, [0.21, 0.34], [0.93, 1]);
 
-  // --- STAGE 2 -> 3: HAND GROUP (Rises 1:1 with phone -> Opens fingers -> Morphs to real Open Hand -> Recedes UP!) ---
-  const handGroupY = useTransform(p, [0.22, 0.33, 0.47, 0.57, 0.72], [470, 44, 44, 18, -360]);
-  const handGroupScale = useTransform(p, [0.22, 0.33, 0.54, 0.72], [0.84, 0.87, 0.87, 0.76]);
-  const handGroupRotate = useTransform(p, [0.22, 0.33, 0.54, 0.72], [2, 0, 0, -5]);
+  // --- ACT 2 -> 4: ORGANIC HAND ARC (Sweeps up empty from bottom-left -> catches & grips -> opens & recedes upward-left!) ---
+  const handGroupX = useTransform(p, [0.18, 0.24, 0.29, 0.48, 0.58, 0.72], [-96, -24, 0, 0, -14, -52]);
+  const handGroupY = useTransform(p, [0.18, 0.24, 0.29, 0.48, 0.58, 0.72], [540, 128, 44, 44, 16, -380]);
+  const handGroupScale = useTransform(p, [0.18, 0.29, 0.53, 0.72], [0.95, 0.87, 0.87, 0.76]);
+  const handGroupRotate = useTransform(p, [0.18, 0.25, 0.29, 0.48, 0.58, 0.72], [-19, -5, 0, 0, -4, -12]);
 
-  // Cause -> Effect release:
-  // 1) 0.46..0.515: Front gripping fingers uncurl staggered & clear completely BEFORE the phone tumbles!
-  // 2) 0.48..0.53: Real photorealistic Open Hand blooms wide behind the phone
-  // 3) 0.515..0.99: Phone breaks free from the open palm and executes a long 3D tumbling gravity fall!
-  const gripPalmOpacity = useTransform(p, [0.22, 0.30, 0.485, 0.52], [0, 1, 1, 0]);
-
-  // Thumb pivots smoothly at MCP joint (22.8% 46.7%)
-  const thumbRotate = useTransform(p, [0.46, 0.51], [0, -10]);
-  const thumbX = useTransform(p, [0.46, 0.51], [0, -5]);
-  const thumbOpacity = useTransform(p, [0.22, 0.30, 0.48, 0.51], [0, 1, 1, 0]);
-
-  // 4 Right Fingers uncurl in a crisp cascade (Index -> Middle -> Ring -> Pinky) & clear by 0.515
-  const f1Rotate = useTransform(p, [0.46, 0.50], [0, 10]);
-  const f1X = useTransform(p, [0.46, 0.50], [0, 7]);
-  const f1Opacity = useTransform(p, [0.22, 0.30, 0.475, 0.50], [0, 1, 1, 0]);
-
-  const f2Rotate = useTransform(p, [0.465, 0.505], [0, 9]);
-  const f2X = useTransform(p, [0.465, 0.505], [0, 7]);
-  const f2Opacity = useTransform(p, [0.22, 0.30, 0.48, 0.505], [0, 1, 1, 0]);
-
-  const f3Rotate = useTransform(p, [0.47, 0.51], [0, 8]);
-  const f3X = useTransform(p, [0.47, 0.51], [0, 6]);
-  const f3Opacity = useTransform(p, [0.22, 0.30, 0.485, 0.51], [0, 1, 1, 0]);
-
-  const f4Rotate = useTransform(p, [0.475, 0.515], [0, 7]);
-  const f4X = useTransform(p, [0.475, 0.515], [0, 5]);
-  const f4Opacity = useTransform(p, [0.22, 0.30, 0.49, 0.515], [0, 1, 1, 0]);
-
-  // Real Photorealistic Open Hand blooms wide behind the phone (0.48 -> 0.53), then recedes upward (0.60 -> 0.72)
-  const openHandOpacity = useTransform(p, [0.475, 0.52, 0.62, 0.73], [0, 1, 0.94, 0]);
-  const openHandScaleX = useTransform(p, [0.475, 0.55], [0.89, 1.03]);
-  const openHandScaleY = useTransform(p, [0.475, 0.55], [0.95, 1.01]);
-
-  // --- STAGE 2 -> 3: SINGLE FALLING PHONE (Locked with hand 0.22..0.51 -> Long 3D Tumbling Gravity Fall 0.515..0.99) ---
-  const fallPhoneOpacity = useTransform(p, [0.22, 0.30, 0.95, 0.995], [0, 1, 1, 0]);
-  // Natural lateral air-sway centered on x = 0 (starts right after fingers clear at 0.515!)
-  const fallPhoneX = useTransform(p, [0.515, 0.61, 0.73, 0.85, 0.96], [0, -24, 28, -14, 0]);
-  // Held (+44px) -> slips downward (+108px) -> camera chases mid-fall (-18px -> +42px) -> accelerates down out of frame (+580px)
-  const fallPhoneY = useTransform(
+  // Open Hand (hand-open.webp):
+  //   Life 1 (0.18..0.325): Reaches up EMPTY & wide-open to catch the emerging 3D phone -> contracts as fingers close!
+  //   Life 2 (0.485..0.73): Blooms wide open again to release the phone -> recedes upward-left as phone falls!
+  const openHandOpacity = useTransform(
     p,
-    [0.22, 0.33, 0.51, 0.60, 0.71, 0.84, 0.99],
-    [470, 44, 44, 112, -18, 42, 580]
+    [0.18, 0.23, 0.285, 0.325, 0.48, 0.52, 0.62, 0.73],
+    [0, 1, 1, 0, 0, 1, 0.94, 0]
   );
-  // Realistic 3D tumble (tilting & spinning left/right as it drops — never robotic straight down!)
-  const fallPhoneRotateZ = useTransform(
-    p,
-    [0.22, 0.33, 0.51, 0.60, 0.72, 0.84, 0.96],
-    [2, 0, 0, -12, 15, -10, -7]
-  );
-  const fallPhoneRotateY = useTransform(p, [0.515, 0.62, 0.75, 0.88, 0.98], [0, 20, -18, 12, 8]);
-  const fallPhoneRotateX = useTransform(p, [0.515, 0.64, 0.79, 0.96], [0, 11, -7, 4]);
-  const fallPhoneScale = useTransform(p, [0.22, 0.33, 0.51, 0.70, 0.88, 0.98], [0.84, 0.87, 0.87, 0.80, 0.86, 0.92]);
+  const openHandScaleX = useTransform(p, [0.18, 0.28, 0.325, 0.48, 0.56], [1.06, 1.02, 0.88, 0.88, 1.04]);
+  const openHandScaleY = useTransform(p, [0.18, 0.28, 0.325, 0.48, 0.56], [1.03, 1.01, 0.94, 0.94, 1.01]);
 
-  // Subtle upward violet airflow streaks during deep free-fall (0.55 -> 0.92) to amplify falling speed!
-  const airflowOpacity = useTransform(p, [0.54, 0.64, 0.86, 0.95], [0, 0.55, 0.55, 0]);
-  const airflowY = useTransform(p, [0.54, 0.95], [220, -340]);
+  // Gripping Palm (hand-palm.webp): active ONLY while gripping & holding (0.29..0.52)
+  const gripPalmOpacity = useTransform(p, [0.285, 0.32, 0.485, 0.52], [0, 1, 1, 0]);
 
-  // --- STAGE 4: SECTION 2 CATCH PHYSICS (Phone continues fall from above & cushions upright above CMD!) ---
+  // 5 Articulated Front Digits:
+  //   GRAB CASCADE (0.285..0.336): Pinky -> Ring -> Middle -> Index + Thumb close INWARD around the 3D phone!
+  //   HOLD (0.336..0.47): Firmly wrapped over the live interactive phone bezel
+  //   RELEASE CASCADE (0.47..0.52): Index -> Middle -> Ring -> Pinky + Thumb peel OUTWARD & clear BEFORE 3D fall!
+  const thumbRotate = useTransform(p, [0.29, 0.33, 0.472, 0.514], [-13, 0, 0, -11]);
+  const thumbX = useTransform(p, [0.29, 0.33, 0.472, 0.514], [-8, 0, 0, -6]);
+  const thumbOpacity = useTransform(p, [0.29, 0.322, 0.48, 0.514], [0, 1, 1, 0]);
+
+  const f4Rotate = useTransform(p, [0.285, 0.318, 0.485, 0.52], [11, 0, 0, 8]);
+  const f4X = useTransform(p, [0.285, 0.318, 0.485, 0.52], [8, 0, 0, 6]);
+  const f4Opacity = useTransform(p, [0.285, 0.315, 0.492, 0.52], [0, 1, 1, 0]);
+
+  const f3Rotate = useTransform(p, [0.292, 0.324, 0.48, 0.514], [11, 0, 0, 9]);
+  const f3X = useTransform(p, [0.292, 0.324, 0.48, 0.514], [8, 0, 0, 7]);
+  const f3Opacity = useTransform(p, [0.292, 0.32, 0.486, 0.514], [0, 1, 1, 0]);
+
+  const f2Rotate = useTransform(p, [0.299, 0.33, 0.475, 0.508], [12, 0, 0, 10]);
+  const f2X = useTransform(p, [0.299, 0.33, 0.475, 0.508], [9, 0, 0, 8]);
+  const f2Opacity = useTransform(p, [0.299, 0.326, 0.48, 0.508], [0, 1, 1, 0]);
+
+  const f1Rotate = useTransform(p, [0.306, 0.336, 0.47, 0.502], [13, 0, 0, 11]);
+  const f1X = useTransform(p, [0.306, 0.336, 0.47, 0.502], [10, 0, 0, 8]);
+  const f1Opacity = useTransform(p, [0.306, 0.332, 0.474, 0.502], [0, 1, 1, 0]);
+
+  // Live Interactive DOM Phone Overlay (exact inverse of FilumPhone3DCanvas domTakeover: 0.335..0.482)
+  const domPhoneOpacity = useTransform(p, [0.335, 0.352, 0.465, 0.482], [0, 1, 1, 0]);
+
+  // Subtle upward violet airflow streaks during deep 3D gravity tumble (0.55 -> 0.94)
+  const airflowOpacity = useTransform(p, [0.54, 0.64, 0.87, 0.96], [0, 0.6, 0.6, 0]);
+  const airflowY = useTransform(p, [0.54, 0.96], [240, -380]);
+
+  // --- ACT 6: SECTION 2 CATCH PHYSICS (Phone continues vertical arrival & cushions upright above CMD!) ---
   const catchPhoneOpacity = useTransform(catchP, [0.02, 0.16, 1], [0, 1, 1]);
   const catchPhoneY = useTransform(catchP, [0.0, 0.72, 0.88, 1], [-170, 10, -4, 0]);
-  const catchPhoneRotateZ = useTransform(catchP, [0.0, 0.68, 0.88, 1], [-8, 2.5, -0.6, 0]);
-  const catchPhoneRotateY = useTransform(catchP, [0.0, 0.78, 1], [10, 0, 0]);
+  const catchPhoneRotateZ = useTransform(catchP, [0.0, 0.68, 0.88, 1], [-7, 2, -0.5, 0]);
+  const catchPhoneRotateY = useTransform(catchP, [0.0, 0.78, 1], [12, 0, 0]);
 
   // Toss-in triggers synchronously with the logo rising into sticky navbar (`dock` or `ready`)
   const tossActive = skipIntro || introPhase === 'dock' || introPhase === 'ready';
@@ -761,13 +760,9 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   if (!isDesktop || prefersReduced) {
     return (
       <div id="top" className="relative z-10">
-        {/* Section 1: Mobile Hero — Tagline + Windows 11 Monitor */}
+        {/* Section 1: Mobile Hero — Tagline + Windows 11 Monitor (no eyebrow badge) */}
         <section className="mx-auto flex max-w-5xl flex-col items-center px-6 pt-10 pb-14 text-center">
-          <SweepReveal active={heroReady} direction="center" delay={skipIntro ? 0 : 0.05} duration={0.7}>
-            <SectionEyebrow label="Local-First AI Console" tag="Windows + Android" />
-          </SweepReveal>
-
-          <div className="relative mt-8 flex w-full flex-col items-center">
+          <div className="relative mt-4 flex w-full flex-col items-center">
             <h1 className="relative z-10 text-4xl font-semibold tracking-tight leading-[0.98] text-white sm:text-6xl">
               <SweepReveal active={heroReady} direction="left" delay={skipIntro ? 0 : 0.14} duration={0.8}>
                 Your Desk.
@@ -826,11 +821,11 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
     );
   }
 
-  // --- Full Desktop Cinematic Flow (Part A: 520vh Sticky Runway -> Part B: Stacked Section 2 Catch) ---
+  // --- Full Desktop Cinematic Flow (Part A: 560vh Sticky Runway + Three.js 3D Phone -> Part B: Stacked Section 2 Catch) ---
   return (
     <div id="top" className="relative z-10">
-      {/* PART A: 520vh Sticky Runway (Win11 Monitor Dive -> Hand Interactive Demo -> Open Release -> Long 3D Fall) */}
-      <div ref={runwayRef} className="relative h-[520vh]">
+      {/* PART A: 560vh Sticky Runway (Win11 Monitor Dive -> Reach & Grab -> Live Hold -> Open Release -> 360° Three.js Fall) */}
+      <div ref={runwayRef} className="relative h-[560vh]">
         <div className="sticky top-[72px] flex h-[calc(100vh-72px)] w-full items-center justify-center overflow-hidden">
           {/* LAYER 0: 6 Floating Rounded-Square Feature Cards (3 Left, 3 Right) — tossed in with logo dock! */}
           <div className="pointer-events-none absolute inset-0 z-[12]" aria-hidden="true">
@@ -902,17 +897,13 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
             })}
           </div>
 
-          {/* LAYER 1 (Stage 0-1): Windows 11 Studio Monitor — Portal Dive INTO the Display */}
+          {/* LAYER 1 (Stage 0-1): Clean Windows 11 Studio Monitor — Portal Dive INTO the Display (no top badge) */}
           <m.div
             initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={skipIntro ? { duration: 0 } : { duration: 0.85, delay: 0.08, ease: EASE_CINEMATIC }}
             className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6"
           >
-            <m.div style={{ opacity: cueOpacity }} className="mb-5">
-              <SectionEyebrow label="Local-First AI Console" tag="Windows + Android" />
-            </m.div>
-
             <m.div
               style={{
                 scale: monitorScale,
@@ -920,7 +911,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
                 opacity: monitorOpacity,
                 transformOrigin: '50% 42%',
               }}
-              className="w-full max-w-[min(740px,82vh)] will-change-transform"
+              className="w-full max-w-[min(760px,84vh)] will-change-transform"
             >
               <DesktopMonitorVisual />
             </m.div>
@@ -945,7 +936,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
             className="pointer-events-none absolute inset-0 z-[13]"
           />
 
-          {/* LAYER 2 (Stage 2): Giant "Your Desk. / In Your Pocket." BEHIND the Hand & Interactive Phone */}
+          {/* LAYER 2 (Act 2-3): Giant "Your Desk. / In Your Pocket." BEHIND the Hand & 3D Phone */}
           <m.div
             style={{
               opacity: heroTextOpacity,
@@ -959,34 +950,33 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
               <span className="mt-2 block text-white/85">In Your Pocket.</span>
             </h1>
 
-            {/* Cleanly inset bottom cues — never clipped on 1280px+ screens */}
             <div className="mt-auto mb-9 flex w-full max-w-5xl items-center justify-between px-4 font-mono text-[10.5px] tracking-wider text-white/50 uppercase">
               <span>Interactive preview · tap inside the phone</span>
               <span>Scroll to drop into console ↓</span>
             </div>
           </m.div>
 
-          {/* Upward vertical airflow streaks during long Stage 3 gravity fall (sells real downward velocity) */}
+          {/* Upward vertical airflow streaks during Act 5 Three.js 3D gravity tumble */}
           <m.div
             aria-hidden="true"
             style={{ opacity: airflowOpacity, y: airflowY }}
             className="pointer-events-none absolute inset-0 z-[15] mx-auto max-w-3xl will-change-transform"
           >
-            <div className="absolute top-[12%] left-[14%] h-40 w-px bg-gradient-to-b from-transparent via-[#c4b1f8]/35 to-transparent" />
-            <div className="absolute top-[34%] left-[24%] h-56 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent" />
-            <div className="absolute top-[20%] right-[16%] h-48 w-px bg-gradient-to-b from-transparent via-[#c4b1f8]/35 to-transparent" />
-            <div className="absolute top-[48%] right-[26%] h-60 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent" />
+            <div className="absolute top-[10%] left-[12%] h-44 w-px bg-gradient-to-b from-transparent via-[#c4b1f8]/35 to-transparent" />
+            <div className="absolute top-[32%] left-[24%] h-56 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent" />
+            <div className="absolute top-[18%] right-[14%] h-48 w-px bg-gradient-to-b from-transparent via-[#c4b1f8]/35 to-transparent" />
+            <div className="absolute top-[46%] right-[25%] h-60 w-px bg-gradient-to-b from-transparent via-white/20 to-transparent" />
             <div className="absolute top-[64%] left-[18%] h-44 w-px bg-gradient-to-b from-transparent via-[#9b7ce8]/30 to-transparent" />
-            <div className="absolute top-[70%] right-[19%] h-44 w-px bg-gradient-to-b from-transparent via-[#9b7ce8]/30 to-transparent" />
+            <div className="absolute top-[70%] right-[18%] h-44 w-px bg-gradient-to-b from-transparent via-[#9b7ce8]/30 to-transparent" />
           </m.div>
 
           {/*
-            LAYER 4A (z-[18]): BACK HAND LAYER (Gripping Palm -> Photorealistic Open Hand)
-            Moves 1:1 with phone while held, then stays & blooms WIDE OPEN while phone tumbles downward!
+            LAYER 4A (z-[18]): BACK HAND LAYER (Open Hand Reaching Up -> Gripping Palm -> Open Hand Releasing!)
           */}
           <m.div
             aria-hidden="true"
             style={{
+              x: handGroupX,
               y: handGroupY,
               scale: handGroupScale,
               rotate: handGroupRotate,
@@ -1022,42 +1012,41 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
           </m.div>
 
           {/*
-            LAYER 4B (z-20): LIVE INTERACTIVE PHONE (Held in Hand) -> NON-INTERACTIVE 3D TUMBLING GRAVITY FALL!
-            Isolated perspective wrapper keeps 3D rotateY/rotateX strictly in front of z-[18] open hand (zero Z-clipping).
+            LAYER 4B (z-20): REAL THREE.JS 3D SMARTPHONE (Emerges into reaching open hand + full 360° 3D tumble!)
           */}
-          <div
-            style={{ perspective: '1200px' }}
-            className={`relative z-20 ${
+          <Suspense fallback={null}>
+            <FilumPhone3DCanvas progress={p} activeTab={mobileTab} />
+          </Suspense>
+
+          {/*
+            LAYER 4B-DOM (z-[21]): PIXEL-ALIGNED LIVE INTERACTIVE DOM PHONE (strictly while held in hand: 0.34..0.47)
+            Swaps 0.00px seamlessly with the Three.js front face so user can tap every tab & card live!
+          */}
+          <m.div
+            style={{
+              opacity: domPhoneOpacity,
+              y: 44,
+              scale: 0.87,
+            }}
+            className={`relative z-[21] will-change-transform ${
               handPhoneInteractive ? 'pointer-events-auto' : 'pointer-events-none select-none'
             }`}
           >
-            <m.div
-              style={{
-                opacity: fallPhoneOpacity,
-                x: fallPhoneX,
-                y: fallPhoneY,
-                rotateZ: fallPhoneRotateZ,
-                rotateY: fallPhoneRotateY,
-                rotateX: fallPhoneRotateX,
-                scale: fallPhoneScale,
-              }}
-              className="will-change-transform"
-            >
-              <FilumMobilePhone
-                activeTab={mobileTab}
-                onTabChange={setMobileTab}
-                onEvent={pushEvent}
-              />
-            </m.div>
-          </div>
+            <FilumMobilePhone
+              activeTab={mobileTab}
+              onTabChange={setMobileTab}
+              onEvent={pushEvent}
+            />
+          </m.div>
 
           {/*
             LAYER 4C (z-[25]): ARTICULATED FRONT FINGERS + THUMB (strictly pointer-events-none)
-            Uncurl staggered (Index -> Middle -> Ring -> Pinky + Thumb) before Open Hand blooms behind phone!
+            Close INWARD around the 3D phone during Grab (0.285..0.336), hold firm, then uncurl OUTWARD before Fall!
           */}
           <m.div
             aria-hidden="true"
             style={{
+              x: handGroupX,
               y: handGroupY,
               scale: handGroupScale,
               rotate: handGroupRotate,
