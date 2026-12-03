@@ -43,10 +43,9 @@ export const App: React.FC = () => {
 
   const [skipIntro, setSkipIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scrolled = window.scrollY > 40;
     const isSubpage = resolveRoute() !== '/';
-    return reduced || scrolled || isSubpage;
+    return scrolled || isSubpage;
   });
 
   const [introPhase, setIntroPhase] = useState<IntroPhase>(() => (skipIntro ? 'ready' : 'pop'));
@@ -180,7 +179,7 @@ export const App: React.FC = () => {
   const showIntroVeil = !skipIntro && route === '/' && (introPhase === 'pop' || introPhase === 'reveal');
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <LazyMotion features={domAnimation} strict>
         {/* overflow-x-clip preserves position: sticky on Navbar, Stage 1-2, and Section 3 */}
         <div className="relative min-h-screen overflow-x-clip bg-[#0f0f0f] text-white">
@@ -199,16 +198,16 @@ export const App: React.FC = () => {
             </Suspense>
           ) : (
             <>
-              {/* Intro Spotlight Veil (sits below z-40 sticky header lockup, dissolves cleanly on dock) */}
+              {/* Solid Opaque Intro Spotlight Veil (sits above z-20 Hero, below z-40 Sticky Navbar — zero content bleed-through!) */}
               {!skipIntro && (
                 <m.div
-                  initial={{ opacity: 0.9 }}
-                  animate={{ opacity: showIntroVeil ? 0.9 : 0 }}
-                  transition={{ duration: 0.82, ease: EASE_CINEMATIC }}
-                  className="pointer-events-none fixed inset-0 z-30"
+                  initial={{ opacity: 1 }}
+                  animate={{ opacity: showIntroVeil ? 1 : 0 }}
+                  transition={{ duration: 0.78, ease: EASE_CINEMATIC }}
+                  className="pointer-events-none fixed inset-0 z-[35] bg-[#0f0f0f]"
                   style={{
-                    background:
-                      'radial-gradient(circle at 50% 46%, rgba(101, 68, 183, 0.22) 0%, rgba(38, 26, 69, 0.36) 28%, rgba(15, 15, 15, 0.94) 58%, rgba(15, 15, 15, 0.99) 100%)',
+                    backgroundImage:
+                      'radial-gradient(circle at 50% 46%, rgba(101, 68, 183, 0.24) 0%, rgba(38, 26, 69, 0.34) 26%, rgba(15, 15, 15, 0) 62%)',
                   }}
                   aria-hidden="true"
                 />

@@ -2,11 +2,26 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { MotionValue } from 'motion/react';
 
+export interface StageMetrics {
+  /** Held hand & 3D Pixel 10 Pro Moonstone scale (0.78 at 1440x900 master reference) */
+  heldScale: number;
+  /** Held vertical center offset in CSS px (+48px at 1440x900) */
+  heldYPx: number;
+  /** Section 2 landed 2D & 3D Pixel 10 Pro Moonstone scale (0.90 at 1440x900) */
+  landingScale: number;
+  /** Exact Three.js world-unit Y coordinate of Section 2's phone slot at p = 1.0 (1 unit = 100px) */
+  landingY: number;
+  /** Horizontal sway amplitude factor (1.0 on desktop, scaled cleanly on narrow mobile viewports) */
+  swayFactor: number;
+}
+
 interface FilumPhone3DCanvasProps {
   /** Smooth spring-damped runway scroll progress (0..1) */
   progress: MotionValue<number>;
-  /** Exact Three.js world-unit Y coordinate of Section 2's phone slot when p = 1.0 (1 unit = 100px) */
-  landingYRef: React.MutableRefObject<number>;
+  /** Live viewport-responsive scale & landing coordinates */
+  metricsRef: React.MutableRefObject<StageMetrics>;
+  /** Incremented on viewport metric changes to trigger immediate re-render */
+  metricsKey: number;
 }
 
 // World-unit constants: 1.0 world unit = 100 CSS pixels at z = 0
@@ -565,7 +580,7 @@ function buildStudioEnvMap(renderer: THREE.WebGLRenderer): THREE.Texture {
  *   & iconic horizontal pill camera bar, then converges pixel-perfectly onto Section 2's rising landing pad (`landingY`)!
  * - Handoff (0.982..0.998): Smooth 0.0px cross-fade straight into Section 2's live interactive 2D Pixel 10 Pro Moonstone!
  */
-function computePixelPose(p: number, landingY: number) {
+function computePixelPose(p: number, m: StageMetrics) {
   let opacity = 0;
   if (p >= 0.165) {
     const enter = smoothstep(0.165, 0.23, p);
@@ -573,31 +588,33 @@ function computePixelPose(p: number, landingY: number) {
     opacity = enter * handoffFade;
   }
 
-  // Default held pose inside studio hand at 90% desktop proportion: y = -0.48 (CSS +48px), scale = 0.78
+  const ratio = m.heldScale / 0.78;
+  const heldY = -m.heldYPx / 100;
+
   let x = 0;
-  let y = -0.48;
+  let y = heldY;
   let z = 0;
   let rotX = 0;
   let rotY = 0;
   let rotZ = 0;
-  let scale = 0.78;
+  let scale = m.heldScale;
 
   if (p < 0.34) {
     // Emerges heroically from inside the monitor into the reaching open hand
     const t = easeOutCubic((p - 0.165) / (0.33 - 0.165));
     const rem = 1 - t;
-    x = 0.38 * rem * Math.sin(t * Math.PI * 0.85);
-    y = -0.48 + 0.84 * rem * rem;
+    x = 0.38 * m.swayFactor * rem * Math.sin(t * Math.PI * 0.85);
+    y = heldY + 0.84 * ratio * rem * rem;
     z = -2.4 * rem * rem;
     rotY = -0.76 * rem;
     rotX = 0.25 * rem;
     rotZ = 0.15 * rem;
-    scale = 0.65 + 0.13 * t;
+    scale = m.heldScale * (0.83 + 0.17 * t);
   } else if (p >= 0.505) {
-    // STAY-IN-CENTER 360° 3D GRAVITY FALL CONVERGING SEAMLESSLY ONTO SECTION 2 (`landingY`, scale 0.90)!
+    // STAY-IN-CENTER 360° 3D GRAVITY FALL CONVERGING SEAMLESSLY ONTO SECTION 2 (`m.landingY`, `m.landingScale`)!
     const u = clamp((p - 0.505) / (0.98 - 0.505), 0, 1);
 
-    // Full fluid 360° yaw spin showing Moonstone matte backplate + iconic horizontal pill camera bar,
+    // Full fluid 360° yaw spin showing Moonstone matte backplate + asymmetric horizontal pill camera bar,
     // settling face-forward cleanly at 2π before landing in Section 2!
     const spinCurve = easeInOutSine(clamp((u - 0.03) / 0.85, 0, 1));
     rotY = spinCurve * Math.PI * 2;
@@ -607,23 +624,23 @@ function computePixelPose(p: number, landingY: number) {
     rotX = 0.34 * Math.sin(u * Math.PI * 2.0) * damp + 0.14 * Math.sin(u * Math.PI) * damp;
     rotZ = -0.28 * Math.sin(u * Math.PI * 2.0) * damp;
 
-    // Gentle S-curve horizontal sway returning dead-center (x = 0) for landing
-    x = -0.48 * Math.sin(u * Math.PI * 2.0) * (1 - smoothstep(0.62, 0.96, u));
+    // Gentle S-curve horizontal sway scaled for viewport width, returning dead-center (x = 0) for landing
+    x = -0.48 * m.swayFactor * Math.sin(u * Math.PI * 2.0) * (1 - smoothstep(0.62, 0.96, u));
 
     // Swoops closer toward viewer right as the Moonstone camera bar passes center (u ≈ 0.48), returns to z = 0
-    z = 0.78 * Math.sin(u * Math.PI) * (1 - smoothstep(0.75, 0.98, u));
+    z = 0.78 * ratio * Math.sin(u * Math.PI) * (1 - smoothstep(0.75, 0.98, u));
 
-    // VERTICAL CENTER LOCK: NEVER falls off bottom of screen!
+    // VERTICAL CENTER LOCK: NEVER falls off bottom of screen on ANY laptop or mobile phone!
     const toCenter = easeInOutSine(clamp(u / 0.28, 0, 1));
     const toLanding = easeInOutSine(clamp((u - 0.68) / 0.3, 0, 1));
-    const baseY = -0.48 * (1 - toCenter) + 0.04 * toCenter;
-    const gravityBob = -0.24 * Math.sin(u * Math.PI * 2.0) * damp;
-    y = baseY * (1 - toLanding) + landingY * toLanding + gravityBob * (1 - toLanding);
+    const baseY = heldY * (1 - toCenter) + 0.04 * ratio * toCenter;
+    const gravityBob = -0.24 * ratio * Math.sin(u * Math.PI * 2.0) * damp;
+    y = baseY * (1 - toLanding) + m.landingY * toLanding + gravityBob * (1 - toLanding);
 
-    // Smoothly grows from held scale (0.78) -> exact Section 2 interactive 2D scale (0.90)
+    // Smoothly transitions from held scale (`m.heldScale`) -> exact Section 2 landed 2D scale (`m.landingScale`)
     const scaleToLanding = smoothstep(0.7, 0.97, u);
-    const midScale = 0.78 - 0.04 * Math.sin(u * Math.PI);
-    scale = midScale * (1 - scaleToLanding) + 0.9 * scaleToLanding;
+    const midScale = m.heldScale * (1 - 0.05 * Math.sin(u * Math.PI));
+    scale = midScale * (1 - scaleToLanding) + m.landingScale * scaleToLanding;
   }
 
   return { x, y, z, rotX, rotY, rotZ, scale, opacity };
@@ -631,9 +648,15 @@ function computePixelPose(p: number, landingY: number) {
 
 export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
   progress,
-  landingYRef,
+  metricsRef,
+  metricsKey,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
+  const renderNowRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    renderNowRef.current?.();
+  }, [metricsKey]);
 
   useEffect(() => {
     const container = hostRef.current;
@@ -1023,7 +1046,7 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
     // On-Demand Render Function (0.0% idle GPU usage!)
     const renderForProgress = (latest: number) => {
       if (disposed) return;
-      const pose = computePixelPose(latest, landingYRef.current);
+      const pose = computePixelPose(latest, metricsRef.current);
       domEl.style.opacity = pose.opacity.toFixed(4);
       if (pose.opacity <= 0.002) {
         return;
@@ -1034,6 +1057,8 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
       phoneGroup.scale.setScalar(pose.scale);
       renderer.render(scene, camera);
     };
+
+    renderNowRef.current = () => renderForProgress(progress.get());
 
     updateSize();
     renderForProgress(progress.get());
@@ -1050,6 +1075,7 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
 
     return () => {
       disposed = true;
+      renderNowRef.current = null;
       unsubscribe();
       ro.disconnect();
       geometriesToDispose.forEach((g) => g.dispose());
@@ -1065,7 +1091,7 @@ export const FilumPhone3DCanvas: React.FC<FilumPhone3DCanvasProps> = ({
         container.removeChild(domEl);
       }
     };
-  }, [progress, landingYRef]);
+  }, [progress, metricsRef]);
 
   return (
     <div

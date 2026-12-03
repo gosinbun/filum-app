@@ -21,8 +21,18 @@
     scroll-behavior: smooth;
   }
 
-  /* Match clean 90% editorial desktop proportions across laptops & desktops (>=768px) */
+  /* Fluid proportional 90% visual scale across every laptop (>11 inch) & desktop screen */
+  html {
+    font-size: 94%;
+  }
+
   @media (min-width: 768px) {
+    html {
+      font-size: clamp(12.6px, 0.92vw + 1.2px, 14.4px);
+    }
+  }
+
+  @media (min-width: 1400px) {
     html {
       font-size: 90%;
     }

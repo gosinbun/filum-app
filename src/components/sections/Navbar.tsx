@@ -30,10 +30,11 @@ export const Navbar: React.FC<NavbarProps> = ({ introPhase, skipIntro = false })
     if (typeof window === 'undefined') {
       return { offsetY: 320, scale: 1.9 };
     }
-    const isMobile = window.innerWidth < 768;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
     return {
-      offsetY: Math.max(170, Math.round(window.innerHeight * 0.46 - 36)),
-      scale: isMobile ? 1.55 : 2.1,
+      offsetY: Math.max(150, Math.round(h * 0.46 - 36)),
+      scale: Number(Math.min(2.05, Math.max(1.42, w / 680)).toFixed(2)),
     };
   });
 

@@ -29,12 +29,12 @@ export const FilumLogoMark: React.FC<{ className?: string; tight?: boolean }> = 
 );
 
 /** Official Filum geometric vector wordmark (assets/brand/filum-horizontal-white.svg) */
-export const FilumWordmark: React.FC<{ className?: string }> = ({ className = 'h-[21px] w-[58.5px]' }) => (
+export const FilumWordmark: React.FC<{ className?: string }> = ({ className = 'h-[21px] w-[60px]' }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="266 53 426 153"
+    viewBox="264 51 432 157"
     fill="currentColor"
-    className={`text-white ${className}`}
+    className={`overflow-visible text-white ${className}`}
     aria-hidden="true"
   >
     <path d="M 278 206 V 124 H 266 V 102 H 278 V 90 A 36 36 0 0 1 314 54 H 332 V 78 H 316 A 12 12 0 0 0 304 90 V 102 H 326 V 124 H 304 V 206 Z M 348 102 H 374 V 206 H 348 Z M 400 54 H 426 V 206 H 400 Z M 452 102 H 478 V 164 A 18 18 0 0 0 514 164 V 102 H 540 V 164 A 44 44 0 0 1 452 164 Z M 564 206 V 140 A 40 40 0 0 1 628 108 A 40 40 0 0 1 692 140 V 206 H 666 V 140 A 13 13 0 0 0 640 140 V 206 H 616 V 140 A 13 13 0 0 0 590 140 V 206 Z M 361 53 A 15 15 0 1 1 361 83 A 15 15 0 1 1 361 53 Z" />
@@ -48,9 +48,10 @@ interface FilumBrandLockupProps {
 
 /**
  * Animated horizontal lockup matching assets/brand/filum-horizontal-white.svg proportions:
- * - Symbol (28px) + gap (6px) + Wordmark (58.5px) = 92.5px total width
- * - During 'pop', symbol shifts +32.25px so it sits dead-center while popping in.
- * - During 'reveal', symbol glides left to x=0 while wordmark wipes cleanly out to its right.
+ * - Symbol (28px) + gap (6px) + Wordmark (60px) = 94px total width
+ * - During 'pop', symbol shifts +33px so it sits dead-center while popping in.
+ * - During 'reveal', symbol glides left to x=0 while wordmark wipes cleanly out with generous
+ *   negative clipPath margin so GPU scaling never clips the final stroke of 'm'.
  */
 export const FilumBrandLockup: React.FC<FilumBrandLockupProps> = ({ phase, skipIntro = false }) => {
   const showWordmark = phase !== 'pop';
@@ -58,9 +59,9 @@ export const FilumBrandLockup: React.FC<FilumBrandLockupProps> = ({ phase, skipI
   return (
     <span className="relative inline-flex items-center gap-[6px] select-none" aria-label="Filum">
       <m.span
-        initial={skipIntro ? { x: 0, scale: 1, opacity: 1 } : { x: 32.25, scale: 0.52, opacity: 0 }}
+        initial={skipIntro ? { x: 0, scale: 1, opacity: 1 } : { x: 33, scale: 0.52, opacity: 0 }}
         animate={{
-          x: showWordmark ? 0 : 32.25,
+          x: showWordmark ? 0 : 33,
           scale: 1,
           opacity: 1,
         }}
@@ -79,22 +80,22 @@ export const FilumBrandLockup: React.FC<FilumBrandLockupProps> = ({ phase, skipI
       <m.span
         initial={
           skipIntro
-            ? { opacity: 1, x: 0, clipPath: 'inset(-8% 0% -8% 0%)' }
-            : { opacity: 0, x: -16, clipPath: 'inset(-8% 100% -8% 0%)' }
+            ? { opacity: 1, x: 0, clipPath: 'inset(-15% -12% -15% -6%)' }
+            : { opacity: 0, x: -16, clipPath: 'inset(-15% 100% -15% -6%)' }
         }
         animate={
           showWordmark
-            ? { opacity: 1, x: 0, clipPath: 'inset(-8% 0% -8% 0%)' }
-            : { opacity: 0, x: -16, clipPath: 'inset(-8% 100% -8% 0%)' }
+            ? { opacity: 1, x: 0, clipPath: 'inset(-15% -12% -15% -6%)' }
+            : { opacity: 0, x: -16, clipPath: 'inset(-15% 100% -15% -6%)' }
         }
         transition={
           skipIntro
             ? { duration: 0 }
-            : { duration: 0.68, delay: phase === 'reveal' ? 0.04 : 0, ease: EASE_CINEMATIC }
+            : { duration: 0.62, delay: phase === 'reveal' ? 0.04 : 0, ease: EASE_CINEMATIC }
         }
-        className="inline-flex shrink-0 items-center"
+        className="inline-flex shrink-0 items-center overflow-visible pr-0.5"
       >
-        <FilumWordmark className="h-[21px] w-[58.5px]" />
+        <FilumWordmark className="h-[21px] w-[60px]" />
       </m.span>
     </span>
   );

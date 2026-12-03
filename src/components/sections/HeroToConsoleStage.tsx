@@ -24,8 +24,9 @@ import {
   X,
 } from 'lucide-react';
 import { FilumMobilePhone, MobileNavTab } from '../ui/FilumMobilePhone';
+import type { StageMetrics } from '../ui/FilumPhone3DCanvas';
 import { IntroPhase } from '../ui/Primitives';
-import { EASE_CINEMATIC, SweepReveal } from '../ui/MotionPrimitives';
+import { EASE_CINEMATIC } from '../ui/MotionPrimitives';
 
 const loadPhone3DCanvas = () => import('../ui/FilumPhone3DCanvas');
 const FilumPhone3DCanvas = lazy(loadPhone3DCanvas);
@@ -57,7 +58,9 @@ const FILUM_GRID = [
 const FilumAsciiBanner: React.FC<{ compact?: boolean }> = React.memo(({ compact = false }) => (
   <svg
     viewBox="0 0 260 60"
-    className={compact ? 'h-8 w-auto max-w-full sm:h-9' : 'h-10 w-auto max-w-full sm:h-12 xl:h-14'}
+    className={
+      compact ? 'h-5 w-auto max-w-full sm:h-7 md:h-8 xl:h-9' : 'h-10 w-auto max-w-full sm:h-12 xl:h-14'
+    }
     role="img"
     aria-label="FILUM CLI banner"
   >
@@ -130,8 +133,9 @@ const ChromeIcon: React.FC = () => (
 );
 
 /**
- * 6 floating rounded-square Filum feature cards flanking the Hero monitor on desktop.
- * Tossed in from left & right edges synchronously with the logo intro dock beat.
+ * 6 floating rounded-square Filum feature cards framing the Hero monitor across ALL screens:
+ * - Laptops & Desktops (>=640px, 11" to 4K): 3 left, 3 right flanking the Windows 11 monitor
+ * - Phones (<640px): 3 above + 3 below the centered monitor so zero animations are ever removed!
  */
 interface FlankCardSpec {
   id: string;
@@ -154,9 +158,9 @@ const FLANK_CARDS: FlankCardSpec[] = [
     label: 'Diff',
     side: 'left',
     Icon: GitCompareArrows,
-    posClass: 'left-[5%] top-[15%] xl:left-[9%]',
+    posClass: 'left-[7%] top-[9%] sm:left-[3%] sm:top-[15%] lg:left-[5%] xl:left-[9%]',
     restRotate: -8,
-    tossX: -260,
+    tossX: -240,
     tossY: -36,
     tossRotate: -32,
     tossDelay: 0.04,
@@ -168,9 +172,9 @@ const FLANK_CARDS: FlankCardSpec[] = [
     label: 'Preview',
     side: 'left',
     Icon: Eye,
-    posClass: 'left-[2.5%] top-[44%] xl:left-[5%]',
+    posClass: 'left-[41%] top-[5%] sm:left-[2%] sm:top-[44%] lg:left-[3%] xl:left-[5%]',
     restRotate: 5,
-    tossX: -280,
+    tossX: -260,
     tossY: 18,
     tossRotate: -22,
     tossDelay: 0.14,
@@ -182,9 +186,9 @@ const FLANK_CARDS: FlankCardSpec[] = [
     label: 'Approve',
     side: 'left',
     Icon: Terminal,
-    posClass: 'left-[6.5%] top-[72%] xl:left-[10.5%]',
+    posClass: 'left-[7%] bottom-[13%] sm:bottom-auto sm:left-[4%] sm:top-[72%] lg:left-[6.5%] xl:left-[10.5%]',
     restRotate: -5,
-    tossX: -240,
+    tossX: -220,
     tossY: 56,
     tossRotate: -28,
     tossDelay: 0.24,
@@ -196,9 +200,9 @@ const FLANK_CARDS: FlankCardSpec[] = [
     label: 'Models',
     side: 'right',
     Icon: SlidersHorizontal,
-    posClass: 'right-[5%] top-[14%] xl:right-[9%]',
+    posClass: 'right-[7%] top-[9%] sm:right-[3%] sm:top-[14%] lg:right-[5%] xl:right-[9%]',
     restRotate: 7,
-    tossX: 260,
+    tossX: 240,
     tossY: -32,
     tossRotate: 32,
     tossDelay: 0.08,
@@ -210,9 +214,9 @@ const FLANK_CARDS: FlankCardSpec[] = [
     label: 'Sandbox',
     side: 'right',
     Icon: ShieldCheck,
-    posClass: 'right-[2.5%] top-[44%] xl:right-[5%]',
+    posClass: 'right-[41%] bottom-[9%] sm:bottom-auto sm:right-[2%] sm:top-[44%] lg:right-[3%] xl:right-[5%]',
     restRotate: -6,
-    tossX: 280,
+    tossX: 260,
     tossY: 20,
     tossRotate: 24,
     tossDelay: 0.18,
@@ -224,9 +228,9 @@ const FLANK_CARDS: FlankCardSpec[] = [
     label: 'Undo',
     side: 'right',
     Icon: RotateCcw,
-    posClass: 'right-[6.5%] top-[72%] xl:right-[10.5%]',
+    posClass: 'right-[7%] bottom-[13%] sm:bottom-auto sm:right-[4%] sm:top-[72%] lg:right-[6.5%] xl:right-[10.5%]',
     restRotate: 6,
-    tossX: 240,
+    tossX: 220,
     tossY: 54,
     tossRotate: 28,
     tossDelay: 0.28,
@@ -282,51 +286,51 @@ const DesktopMonitorVisual: React.FC = React.memo(() => (
         </svg>
 
         {/* Desktop Workspace Area with Floating Windows Terminal ("Filum Daemon - status") */}
-        <div className="relative flex flex-1 items-center justify-center p-3 sm:p-5">
-          <div className="w-full max-w-[92%] overflow-hidden rounded-[10px] border border-white/15 bg-[#0c0c10]/95 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.95)]">
+        <div className="relative flex min-h-0 flex-1 items-center justify-center p-1.5 sm:p-2.5 xl:p-4">
+          <div className="max-h-full w-full max-w-[94%] overflow-hidden rounded-[8px] border border-white/15 bg-[#0c0c10]/95 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.95)] sm:max-w-[92%] sm:rounded-[10px]">
             {/* Windows 11 Terminal Title Bar */}
-            <div className="flex h-7 items-center justify-between border-b border-white/[0.08] bg-[#1a1a21] px-2 text-[9.5px] text-white/75">
-              <div className="flex items-center gap-1.5">
-                <div className="flex items-center gap-1.5 rounded-t-md bg-[#0c0c10] px-2.5 py-1 text-[9.5px] font-medium text-white/90">
-                  <span className="rounded-[2px] border border-white/25 px-1 font-mono text-[7px] text-white/75">
+            <div className="flex h-5 items-center justify-between border-b border-white/[0.08] bg-[#1a1a21] px-1.5 text-[7.5px] text-white/75 sm:h-6 sm:px-2 sm:text-[8.5px] xl:h-7 xl:text-[9.5px]">
+              <div className="flex items-center gap-1 sm:gap-1.5">
+                <div className="flex items-center gap-1 rounded-t-md bg-[#0c0c10] px-1.5 py-0.5 font-medium text-white/90 sm:gap-1.5 sm:px-2 xl:px-2.5 xl:py-1">
+                  <span className="rounded-[2px] border border-white/25 px-0.5 font-mono text-[6px] text-white/75 sm:px-1 sm:text-[7px]">
                     &gt;_
                   </span>
-                  <span translate="no" className="font-mono text-[9px] sm:text-[9.5px]">
+                  <span translate="no" className="font-mono text-[7px] sm:text-[8px] xl:text-[9.5px]">
                     Filum Daemon - status
                   </span>
-                  <X className="ml-1 h-2.5 w-2.5 text-white/40" aria-hidden="true" />
+                  <X className="ml-0.5 h-2 w-2 text-white/40 sm:ml-1 sm:h-2.5 sm:w-2.5" aria-hidden="true" />
                 </div>
-                <Plus className="h-2.5 w-2.5 text-white/45" aria-hidden="true" />
-                <ChevronDown className="h-2.5 w-2.5 text-white/35" aria-hidden="true" />
+                <Plus className="h-2 w-2 text-white/45 sm:h-2.5 sm:w-2.5" aria-hidden="true" />
+                <ChevronDown className="h-2 w-2 text-white/35 sm:h-2.5 sm:w-2.5" aria-hidden="true" />
               </div>
 
-              <div className="flex items-center gap-2.5 pr-1 text-white/45" aria-hidden="true">
-                <Minus className="h-2.5 w-2.5" />
-                <Square className="h-2 w-2" />
-                <X className="h-2.5 w-2.5" />
+              <div className="flex items-center gap-1.5 pr-1 text-white/45 sm:gap-2.5" aria-hidden="true">
+                <Minus className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
+                <Square className="h-1.5 w-1.5 sm:h-2 sm:w-2" />
+                <X className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
               </div>
             </div>
 
             {/* Filum PC Host Status Body (100% Sanitized Placeholders) */}
             <div
               translate="no"
-              className="p-3 text-left font-mono text-[8.5px] leading-[1.48] text-white/80 sm:p-4 sm:text-[9.5px]"
+              className="p-2 text-left font-mono text-[6.5px] leading-[1.35] text-white/80 sm:p-2.5 sm:text-[7.5px] sm:leading-[1.4] xl:p-4 xl:text-[9.5px] xl:leading-[1.48]"
             >
-              <div className="mb-2.5">
+              <div className="mb-1 sm:mb-1.5 xl:mb-2.5">
                 <FilumAsciiBanner compact />
               </div>
 
-              <div className="mb-2 text-[9px] sm:text-[10px]">
+              <div className="mb-1 text-[7px] sm:mb-1.5 sm:text-[8px] xl:mb-2 xl:text-[10px]">
                 <span className="text-[#9b7ce8]">◆</span>{' '}
                 <strong className="font-semibold text-white">Filum</strong>{' '}
                 <span className="text-white/55">— PC Host Status · v1.0.0</span>
               </div>
 
-              <div className="rounded-md border border-white/15 bg-white/[0.02] px-2.5 py-2">
-                <div className="-mt-4 mb-1 inline-block bg-[#0c0c10] px-1.5 text-[8px] text-white/50 sm:text-[8.5px]">
+              <div className="rounded-md border border-white/15 bg-white/[0.02] px-2 py-1 sm:px-2.5 sm:py-1.5 xl:py-2">
+                <div className="-mt-2.5 mb-0.5 inline-block bg-[#0c0c10] px-1 text-[6px] text-white/50 sm:-mt-3 sm:text-[7px] xl:-mt-4 xl:mb-1 xl:px-1.5 xl:text-[8.5px]">
                   Host Configuration
                 </div>
-                <div className="grid grid-cols-[72px_1fr] gap-x-2 gap-y-0.5 text-[8px] sm:grid-cols-[84px_1fr] sm:text-[9px]">
+                <div className="grid grid-cols-[52px_1fr] gap-x-1.5 gap-y-0.5 text-[6px] sm:grid-cols-[66px_1fr] sm:gap-x-2 sm:text-[7px] xl:grid-cols-[84px_1fr] xl:text-[9px]">
                   <span className="text-white/45">Pairing</span>
                   <span className="truncate text-white">
                     <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#9b7ce8] align-middle" />
@@ -351,16 +355,16 @@ const DesktopMonitorVisual: React.FC = React.memo(() => (
                 </div>
               </div>
 
-              <div className="mt-2.5 flex items-center gap-1 text-[8.5px] text-white/65 sm:text-[9.5px]">
+              <div className="mt-1.5 flex items-center gap-1 text-[6.5px] text-white/65 sm:mt-2 sm:text-[7.5px] xl:mt-2.5 xl:text-[9.5px]">
                 <span>Press any key to continue . . .</span>
-                <span className="inline-block h-3 w-[1.5px] bg-white/75" aria-hidden="true" />
+                <span className="inline-block h-2.5 w-[1.5px] bg-white/75 xl:h-3" aria-hidden="true" />
               </div>
             </div>
           </div>
         </div>
 
         {/* Authentic Windows 11 Bottom Taskbar (ONLY Windows, File Explorer, VS Code, Chrome) */}
-        <div className="relative z-10 grid h-8 grid-cols-3 items-center border-t border-white/[0.08] bg-[#121218]/92 px-3 text-[8.5px] text-white/70">
+        <div className="relative z-10 grid h-6 shrink-0 grid-cols-3 items-center border-t border-white/[0.08] bg-[#121218]/92 px-2.5 text-[8px] text-white/70 sm:h-7 xl:h-8 xl:px-3 xl:text-[8.5px]">
           <div aria-hidden="true" />
 
           {/* Centered 4 Taskbar Icons */}
@@ -598,9 +602,6 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   introReady,
   skipIntro = false,
 }) => {
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 768
-  );
   const [mobileTab, setMobileTab] = useState<MobileNavTab>('workspace');
   const [liveEvents, setLiveEvents] = useState<string[]>([
     'Connected to Android companion · WORKSTATION-01',
@@ -610,23 +611,46 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const stageRef = useRef<HTMLDivElement>(null);
   const section2Ref = useRef<HTMLElement>(null);
   const section2PhoneRef = useRef<HTMLDivElement>(null);
-  const landingYRef = useRef<number>(0.18);
 
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
-    const onChange = () => setIsDesktop(mq.matches);
-    onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const [metrics, setMetrics] = useState<StageMetrics>({
+    heldScale: 0.78,
+    heldYPx: 48,
+    landingScale: 0.9,
+    landingY: 0.18,
+    swayFactor: 1,
+  });
+  const [metricsKey, setMetricsKey] = useState(0);
+  const metricsRef = useRef<StageMetrics>(metrics);
 
-  // Measure the EXACT vertical landing coordinate of Section 2's 2D phone slot when p = 1.00
-  const measureLandingY = useCallback(() => {
+  /**
+   * Compute unified viewport-proportional metrics so 390px phones, 11-inch laptops (1024x600),
+   * 14-inch laptops (1280x720 / 1366x768), and 1440px-4K desktops share the EXACT SAME
+   * composition, hand-to-phone alignment, and 0.00px Section 2 landing precision!
+   */
+  const measureStage = useCallback(() => {
     const stage = stageRef.current;
     const sec2 = section2Ref.current;
     const slot = section2PhoneRef.current;
     if (!stage || !sec2 || !slot) return;
 
+    const stageW = stage.offsetWidth;
+    const stageH = stage.offsetHeight;
+
+    // Master reference frame: 1440x828 stage (user's preferred 90% look)
+    const heightRatio = stageH / 828;
+    const widthRatio = stageW / 540; // protects full open-hand wingspan on narrow phones
+    const ratio = Math.min(1.06, Math.max(0.48, Math.min(heightRatio, widthRatio)));
+
+    const heldScale = Number((0.78 * ratio).toFixed(3));
+    const heldYPx = Math.round(48 * ratio);
+
+    // Section 2 landed phone fits comfortably inside stageH & stageW with header + breathing room
+    const maxLandH = (stageH - 140) / 608;
+    const maxLandW = (stageW - 48) / 286;
+    const landingScale = Number(Math.min(0.9, Math.max(0.62, Math.min(maxLandH, maxLandW))).toFixed(3));
+    const swayFactor = Number(Math.min(1.0, Math.max(0.32, stageW / 900)).toFixed(3));
+
+    // Exact untransformed vertical center of `slot` relative to `sec2` top
     let slotTop = 0;
     let curr: HTMLElement | null = slot;
     let reached = false;
@@ -643,34 +667,47 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
       slotTop = slot.getBoundingClientRect().top - sec2.getBoundingClientRect().top;
     }
 
-    const slotCenterFromSec2Top = slotTop + slot.offsetHeight / 2;
-    const stageH = stage.offsetHeight;
+    // Use target scaled height directly so landingY converges in 1 pass without layout bounce
+    const slotCenterFromSec2Top = slotTop + (608 * landingScale) / 2;
     const offsetFromStageCenterPx = slotCenterFromSec2Top - stageH / 2;
-    landingYRef.current = -offsetFromStageCenterPx / 100;
+    const landingY = Number((-offsetFromStageCenterPx / 100).toFixed(4));
+
+    const prev = metricsRef.current;
+    const changed =
+      Math.abs(prev.heldScale - heldScale) > 0.004 ||
+      Math.abs(prev.heldYPx - heldYPx) > 1 ||
+      Math.abs(prev.landingScale - landingScale) > 0.004 ||
+      Math.abs(prev.landingY - landingY) > 0.005 ||
+      Math.abs(prev.swayFactor - swayFactor) > 0.01;
+
+    if (changed) {
+      const next: StageMetrics = { heldScale, heldYPx, landingScale, landingY, swayFactor };
+      metricsRef.current = next;
+      setMetrics(next);
+      setMetricsKey((k) => k + 1);
+    }
   }, []);
 
   useLayoutEffect(() => {
-    if (!isDesktop) return;
-    measureLandingY();
-    const ro = new ResizeObserver(() => measureLandingY());
+    measureStage();
+    const ro = new ResizeObserver(() => measureStage());
     if (stageRef.current) ro.observe(stageRef.current);
     if (section2Ref.current) ro.observe(section2Ref.current);
     if (section2PhoneRef.current) ro.observe(section2PhoneRef.current);
-    window.addEventListener('resize', measureLandingY, { passive: true });
+    window.addEventListener('resize', measureStage, { passive: true });
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', measureLandingY);
+      window.removeEventListener('resize', measureStage);
     };
-  }, [isDesktop, measureLandingY]);
+  }, [measureStage]);
 
   // Warm-preload the lazy Three.js Google Pixel 10 Pro Moonstone chunk right after initial paint
   useEffect(() => {
-    if (!isDesktop) return;
     const id = window.setTimeout(() => {
       void loadPhone3DCanvas();
     }, 120);
     return () => window.clearTimeout(id);
-  }, [isDesktop]);
+  }, []);
 
   const pushEvent = useCallback((msg: string) => {
     setLiveEvents((prev) => [msg, ...prev.filter((item) => item !== msg)].slice(0, 3));
@@ -703,7 +740,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const monitorOpacity = useTransform(p, [0.0, 0.14, 0.19], [1, 1, 0]);
   const portalFlashOpacity = useTransform(p, [0.1, 0.155, 0.21], [0, 0.65, 0]);
 
-  // 6 floating side feature cards rush radially PAST camera edges to sell forward 3D motion
+  // 6 floating feature cards rush radially PAST camera edges to sell forward 3D motion
   const leftCardsFlyX = useTransform(p, [0.0, 0.15], [0, -440]);
   const rightCardsFlyX = useTransform(p, [0.0, 0.15], [0, 440]);
   const sideCardsScale = useTransform(p, [0.0, 0.15], [1, 1.58]);
@@ -714,10 +751,23 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const heroTextY = useTransform(p, [0.19, 0.32, 0.44, 0.54], [52, 0, 0, -72]);
   const heroTextScale = useTransform(p, [0.19, 0.32], [0.93, 1]);
 
-  // --- ACT 2 -> 4: ORGANIC HAND ARC (90% desktop proportion: scale 0.78, y = 48px) ---
-  const handGroupX = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [-86, -22, 0, 0, -13, -48]);
-  const handGroupY = useTransform(p, [0.165, 0.23, 0.285, 0.45, 0.55, 0.68], [490, 120, 48, 48, 18, -350]);
-  const handGroupScale = useTransform(p, [0.165, 0.285, 0.5, 0.68], [0.85, 0.78, 0.78, 0.68]);
+  // --- ACT 2 -> 4: ORGANIC HAND ARC scaled proportionally to EVERY screen's `metrics` ---
+  const ratio = metrics.heldScale / 0.78;
+  const handGroupX = useTransform(
+    p,
+    [0.165, 0.23, 0.285, 0.45, 0.55, 0.68],
+    [-86 * ratio, -22 * ratio, 0, 0, -13 * ratio, -48 * ratio]
+  );
+  const handGroupY = useTransform(
+    p,
+    [0.165, 0.23, 0.285, 0.45, 0.55, 0.68],
+    [490 * ratio, 120 * ratio, metrics.heldYPx, metrics.heldYPx, 18 * ratio, -350 * ratio]
+  );
+  const handGroupScale = useTransform(
+    p,
+    [0.165, 0.285, 0.5, 0.68],
+    [metrics.heldScale * 1.09, metrics.heldScale, metrics.heldScale, metrics.heldScale * 0.87]
+  );
   const handGroupRotate = useTransform(p, [0.165, 0.24, 0.285, 0.45, 0.55, 0.68], [-19, -5, 0, 0, -4, -12]);
 
   // Open Hand (hand-open.webp):
@@ -762,81 +812,17 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const airflowY = useTransform(p, [0.51, 0.9], [240, -380]);
 
   // Exact 0.00px cross-fade handoff: Section 2's live interactive 2D Pixel 10 Pro Moonstone appears
-  // ONLY at the exact moment the centered 3D Pixel arrives on top of its pad (0.978 -> 0.996)!
+  // ONLY at the exact moment the centered 3D Pixel arrives on top of its pad (0.976 -> 0.994)!
   const section2PhoneOpacity = useTransform(p, [0.976, 0.994], [0, 1]);
 
   // Toss-in triggers synchronously with the logo rising into sticky navbar (`dock` or `ready`)
   const tossActive = skipIntro || introPhase === 'dock' || introPhase === 'ready';
   const heroReady = skipIntro || introReady;
 
-  // --- Clean Mobile Streamlined Layout (< 768px phones only) ---
-  if (!isDesktop) {
-    return (
-      <div id="top" className="relative z-10">
-        {/* Section 1: Mobile Hero — Tagline + Windows 11 Monitor (no eyebrow badge) */}
-        <section className="mx-auto flex max-w-5xl flex-col items-center px-6 pt-10 pb-14 text-center">
-          <div className="relative mt-4 flex w-full flex-col items-center">
-            <h1 className="relative z-10 text-4xl font-semibold tracking-tight leading-[0.98] text-white sm:text-6xl">
-              <SweepReveal active={heroReady} direction="left" delay={skipIntro ? 0 : 0.14} duration={0.8}>
-                Your Desk.
-              </SweepReveal>
-              <SweepReveal active={heroReady} direction="left" delay={skipIntro ? 0 : 0.28} duration={0.86}>
-                In Your Pocket.
-              </SweepReveal>
-            </h1>
+  const landedBoxW = Math.round(286 * metrics.landingScale);
+  const landedBoxH = Math.round(608 * metrics.landingScale);
 
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-              Runs locally on Windows · Android. Keep every repository, secret, and terminal session on your own disk.
-            </p>
-
-            <div className="mt-8 w-full max-w-[540px]">
-              <DesktopMonitorVisual />
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: Stacked Vertical Card (Android Companion Top + Windows CMD Below) */}
-        <section id="console" className="mx-auto max-w-4xl px-6 py-10">
-          <div className="liquid-glass rounded-[28px] p-5 sm:p-7">
-            <div className="flex flex-col items-center">
-              <div className="mb-3 flex w-[310px] max-w-full items-center justify-between gap-2 px-1">
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-white/85">
-                  <Smartphone className="h-3.5 w-3.5 text-[#c4b1f8]" aria-hidden="true" />
-                  <span>Android Companion</span>
-                </span>
-                <span className="shrink-0 whitespace-nowrap font-mono text-[10px] text-white/45">
-                  Interactive · Pixel 10 Pro
-                </span>
-              </div>
-
-              <FilumMobilePhone
-                activeTab={mobileTab}
-                onTabChange={setMobileTab}
-                onEvent={pushEvent}
-              />
-
-              {/* Subtle vertical violet link down into Windows Daemon */}
-              <div className="my-6 flex flex-col items-center gap-1.5" aria-hidden="true">
-                <div className="h-7 w-px bg-gradient-to-b from-[#c4b1f8]/65 to-[#6544b7]/20" />
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[10px] text-[#d5c6ff]">
-                  Paired locally · WORKSTATION-01
-                </span>
-                <div className="h-7 w-px bg-gradient-to-b from-[#6544b7]/20 to-white/15" />
-              </div>
-
-              <WindowsDaemonPanel
-                mobileTab={mobileTab}
-                liveEvents={liveEvents}
-                onSelectTab={handleSelectTab}
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  // --- Full Desktop Cinematic Flow (Part A: 500vh Sticky Runway + Three.js Pixel 10 Pro Moonstone -> Seamless Section 2 Catch) ---
+  // --- UNIFIED FULL CINEMATIC FLOW ACROSS ALL DEVICES (360px Mobile -> 11" Laptop -> 14" Laptop -> 4K Desktop) ---
   return (
     <div id="top" className="relative z-10">
       {/*
@@ -848,7 +834,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
           ref={stageRef}
           className="sticky top-[72px] flex h-[calc(100vh-72px)] w-full items-center justify-center overflow-hidden"
         >
-          {/* LAYER 0: 6 Floating Rounded-Square Feature Cards (3 Left, 3 Right) — tossed in with logo dock! */}
+          {/* LAYER 0: 6 Floating Rounded-Square Feature Cards — tossed in with logo dock on EVERY screen size! */}
           <div className="pointer-events-none absolute inset-0 z-[12]" aria-hidden="true">
             {FLANK_CARDS.map((card) => {
               const Icon = card.Icon;
@@ -899,16 +885,18 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
                     }
                   >
                     <div
-                      className="hero-card-float liquid-glass flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center gap-1 rounded-[20px] xl:h-[5.1rem] xl:w-[5.1rem]"
+                      className="hero-card-float liquid-glass flex flex-col items-center justify-center gap-0.5 rounded-[16px] sm:gap-1 sm:rounded-[20px]"
                       style={
                         {
+                          width: 'clamp(52px, min(5.4vw, 9.4vh), 78px)',
+                          height: 'clamp(52px, min(5.4vw, 9.4vh), 78px)',
                           '--float-duration': card.floatDuration,
                           '--float-delay': card.floatDelay,
                         } as React.CSSProperties
                       }
                     >
-                      <Icon className="h-6 w-6 text-[#d5c6ff] xl:h-7 xl:w-7" />
-                      <span className="font-mono text-[8.5px] font-medium tracking-wider text-white/55 uppercase">
+                      <Icon className="h-[18px] w-[18px] text-[#d5c6ff] sm:h-[22px] sm:w-[22px] xl:h-7 xl:w-7" />
+                      <span className="font-mono text-[7px] font-medium tracking-wider text-white/55 uppercase sm:text-[8.5px]">
                         {card.label}
                       </span>
                     </div>
@@ -918,12 +906,12 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
             })}
           </div>
 
-          {/* LAYER 1 (Stage 0-1): Clean Windows 11 Studio Monitor — Portal Dive INTO the Display (no top badge) */}
+          {/* LAYER 1 (Stage 0-1): Clean Windows 11 Studio Monitor — Portal Dive INTO the Display */}
           <m.div
             initial={skipIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             animate={heroReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={skipIntro ? { duration: 0 } : { duration: 0.85, delay: 0.08, ease: EASE_CINEMATIC }}
-            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6"
+            className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 sm:px-6"
           >
             <m.div
               style={{
@@ -932,16 +920,18 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
                 opacity: monitorOpacity,
                 transformOrigin: '50% 42%',
               }}
-              className="w-full max-w-[min(640px,70vh,68vw)] lg:max-w-[min(680px,76vh)] will-change-transform"
+              className="w-full max-w-[min(92vw,420px)] sm:max-w-[min(680px,74vh,64vw)] will-change-transform"
             >
               <DesktopMonitorVisual />
             </m.div>
 
             <m.div
               style={{ opacity: cueOpacity }}
-              className="mt-6 flex flex-col items-center gap-1.5 text-white/45"
+              className="mt-4 flex flex-col items-center gap-1 text-white/45 sm:mt-6 sm:gap-1.5"
             >
-              <span className="font-mono text-[11px] tracking-wider uppercase">Scroll to step inside</span>
+              <span className="font-mono text-[10px] tracking-wider uppercase sm:text-[11px]">
+                Scroll to step inside
+              </span>
               <ChevronDown className="h-4 w-4 animate-bounce text-[#c4b1f8]" aria-hidden="true" />
             </m.div>
           </m.div>
@@ -957,21 +947,31 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
             className="pointer-events-none absolute inset-0 z-[13]"
           />
 
-          {/* LAYER 2 (Act 2-3): Giant "Your Desk. / In Your Pocket." BEHIND the Hand & 3D Phone */}
+          {/* LAYER 2 (Act 2-3): Viewport-Fluid "Your Desk. / In Your Pocket." BEHIND the Hand & 3D Phone */}
           <m.div
             style={{
               opacity: heroTextOpacity,
               y: heroTextY,
               scale: heroTextScale,
+              paddingTop: 'clamp(18px, 5vh, 48px)',
             }}
-            className="pointer-events-none absolute inset-0 z-[14] flex flex-col items-center justify-start px-8 pt-[5vh] text-center will-change-transform"
+            className="pointer-events-none absolute inset-0 z-[14] flex flex-col items-center justify-start px-4 text-center sm:px-8 will-change-transform"
           >
-            <h1 className="select-none text-6xl font-semibold tracking-[-0.04em] leading-[0.94] text-white lg:text-[6rem] xl:text-[7.8rem]">
+            <h1
+              style={{ fontSize: 'clamp(2.55rem, min(11.2vw, 13.8vh), 7.8rem)' }}
+              className="select-none font-semibold tracking-[-0.04em] leading-[0.94] text-white"
+            >
               <span className="block text-white/95">Your Desk.</span>
-              <span className="mt-2 block text-white/85">In Your Pocket.</span>
+              <span className="mt-1.5 block text-white/85 sm:mt-2">In Your Pocket.</span>
             </h1>
 
-            <div className="mt-auto mb-9 flex w-full max-w-5xl items-center justify-between px-4 font-mono text-[10.5px] tracking-wider text-white/50 uppercase">
+            {/* Clean unobstructed cue directly under headline on narrow portrait phones */}
+            <p className="mt-3 font-mono text-[9.5px] tracking-wider text-white/50 uppercase sm:hidden">
+              Scroll to drop into console ↓
+            </p>
+
+            {/* Cleanly flanked bottom cues on laptops & desktops (>=640px) */}
+            <div className="mt-auto mb-9 hidden w-full max-w-5xl items-center justify-between px-4 font-mono text-[10.5px] tracking-wider text-white/50 uppercase sm:flex">
               <span>Google Pixel 10 Pro · Moonstone</span>
               <span>Scroll to drop into interactive console ↓</span>
             </div>
@@ -1034,10 +1034,10 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
 
           {/*
             LAYER 4B (z-20): PURE THREE.JS 3D GOOGLE PIXEL 10 PRO MOONSTONE
-            Stays centered during the 360° fall and lands 0.0px directly onto Section 2's rising interactive pad!
+            Dynamically viewport-scaled to match hand & Section 2 on phones, 11"+ laptops, and desktops!
           */}
           <Suspense fallback={null}>
-            <FilumPhone3DCanvas progress={p} landingYRef={landingYRef} />
+            <FilumPhone3DCanvas progress={p} metricsRef={metricsRef} metricsKey={metricsKey} />
           </Suspense>
 
           {/*
@@ -1147,9 +1147,9 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
         id="console"
         ref={section2Ref}
         style={{ marginTop: 'calc(-1 * (100vh - 72px))' }}
-        className="relative z-10 mx-auto max-w-5xl scroll-mt-[72px] px-6 pt-8 pb-24"
+        className="relative z-10 mx-auto max-w-5xl scroll-mt-[72px] px-4 pt-6 pb-20 sm:px-6 sm:pt-8 sm:pb-24"
       >
-        <div className="liquid-glass rounded-[32px] p-6 lg:p-8">
+        <div className="liquid-glass rounded-[28px] p-4 sm:rounded-[32px] sm:p-6 lg:p-8">
           <div className="flex flex-col items-center">
             {/* Top Center: Android Companion Label + Live Interactive 2D Pixel 10 Pro Moonstone */}
             <div className="mb-3 flex w-[310px] max-w-full items-center justify-between gap-2 px-1">
@@ -1162,8 +1162,18 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
               </span>
             </div>
 
-            <div ref={section2PhoneRef} className="flex h-[547px] w-[258px] items-start justify-center">
-              <m.div style={{ opacity: section2PhoneOpacity }} className="origin-top scale-[0.9]">
+            <div
+              ref={section2PhoneRef}
+              style={{ width: `${landedBoxW}px`, height: `${landedBoxH}px` }}
+              className="flex items-start justify-center"
+            >
+              <m.div
+                style={{
+                  opacity: section2PhoneOpacity,
+                  scale: metrics.landingScale,
+                  transformOrigin: 'top center',
+                }}
+              >
                 <FilumMobilePhone
                   activeTab={mobileTab}
                   onTabChange={setMobileTab}
