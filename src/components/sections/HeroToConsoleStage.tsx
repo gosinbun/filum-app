@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   m,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -599,9 +598,8 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   introReady,
   skipIntro = false,
 }) => {
-  const prefersReduced = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 1024
+    typeof window === 'undefined' ? true : window.innerWidth >= 768
   );
   const [mobileTab, setMobileTab] = useState<MobileNavTab>('workspace');
   const [liveEvents, setLiveEvents] = useState<string[]>([
@@ -615,7 +613,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const landingYRef = useRef<number>(0.18);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
+    const mq = window.matchMedia('(min-width: 768px)');
     const onChange = () => setIsDesktop(mq.matches);
     onChange();
     mq.addEventListener('change', onChange);
@@ -652,7 +650,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   }, []);
 
   useLayoutEffect(() => {
-    if (!isDesktop || prefersReduced) return;
+    if (!isDesktop) return;
     measureLandingY();
     const ro = new ResizeObserver(() => measureLandingY());
     if (stageRef.current) ro.observe(stageRef.current);
@@ -663,16 +661,16 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
       ro.disconnect();
       window.removeEventListener('resize', measureLandingY);
     };
-  }, [isDesktop, prefersReduced, measureLandingY]);
+  }, [isDesktop, measureLandingY]);
 
   // Warm-preload the lazy Three.js Google Pixel 10 Pro Moonstone chunk right after initial paint
   useEffect(() => {
-    if (!isDesktop || prefersReduced) return;
+    if (!isDesktop) return;
     const id = window.setTimeout(() => {
       void loadPhone3DCanvas();
     }, 120);
     return () => window.clearTimeout(id);
-  }, [isDesktop, prefersReduced]);
+  }, [isDesktop]);
 
   const pushEvent = useCallback((msg: string) => {
     setLiveEvents((prev) => [msg, ...prev.filter((item) => item !== msg)].slice(0, 3));
@@ -771,8 +769,8 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   const tossActive = skipIntro || introPhase === 'dock' || introPhase === 'ready';
   const heroReady = skipIntro || introReady;
 
-  // --- Clean Mobile / Reduced-Motion Streamlined Layout (< 1024px) ---
-  if (!isDesktop || prefersReduced) {
+  // --- Clean Mobile Streamlined Layout (< 768px phones only) ---
+  if (!isDesktop) {
     return (
       <div id="top" className="relative z-10">
         {/* Section 1: Mobile Hero — Tagline + Windows 11 Monitor (no eyebrow badge) */}
@@ -934,7 +932,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
                 opacity: monitorOpacity,
                 transformOrigin: '50% 42%',
               }}
-              className="w-full max-w-[min(680px,76vh)] will-change-transform"
+              className="w-full max-w-[min(640px,70vh,68vw)] lg:max-w-[min(680px,76vh)] will-change-transform"
             >
               <DesktopMonitorVisual />
             </m.div>

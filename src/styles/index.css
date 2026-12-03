@@ -21,8 +21,8 @@
     scroll-behavior: smooth;
   }
 
-  /* Match clean 90% editorial desktop proportions across all sections without breaking sticky/cursor/WebGL */
-  @media (min-width: 1024px) {
+  /* Match clean 90% editorial desktop proportions across laptops & desktops (>=768px) */
+  @media (min-width: 768px) {
     html {
       font-size: 90%;
     }
