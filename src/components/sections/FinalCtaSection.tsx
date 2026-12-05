@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { m } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
 import {
   ANDROID_DOWNLOAD_URL,
   FilumActionButton,
+  getWindowsTerminalCommands,
   RELEASES_PAGE_URL,
   WINDOWS_DOWNLOAD_URL,
 } from '../ui/Primitives';
+import { InlineCopyButton } from '../ui/TerminalCommandBox';
 import { EASE_CINEMATIC, GlassReveal, MagneticButton, REVEAL_VIEWPORT, SweepReveal } from '../ui/MotionPrimitives';
 
 export const FinalCtaSection: React.FC = () => {
+  const terminalCmd = useMemo(() => getWindowsTerminalCommands().powershell, []);
+
   return (
     <section id="cta" className="relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-32">
       <GlassReveal
@@ -77,6 +81,19 @@ export const FinalCtaSection: React.FC = () => {
                   icon="android"
                 />
               </MagneticButton>
+            </div>
+
+            {/* Compact 1-Click PowerShell Terminal Copy Pill */}
+            <div className="mt-1 flex w-full max-w-2xl items-center justify-between gap-3 rounded-full border border-white/12 bg-[#0b0a10]/85 py-1.5 pr-1.5 pl-4 transition-colors hover:border-[#6544b7]/60">
+              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden font-mono text-[11.5px]">
+                <span className="shrink-0 font-semibold text-[#c4b1f8] select-none" aria-hidden="true">
+                  PS&gt;
+                </span>
+                <code translate="no" className="truncate text-white/85 select-all">
+                  {terminalCmd}
+                </code>
+              </div>
+              <InlineCopyButton text={terminalCmd} compact />
             </div>
 
             <MagneticButton strength={0.22} maxOffset={8}>

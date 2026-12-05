@@ -10,6 +10,39 @@ export const WINDOWS_DOWNLOAD_URL =
   'https://github.com/gosinbun/filum-app/releases/latest/download/Filum-Setup.exe';
 export const ANDROID_DOWNLOAD_URL =
   'https://github.com/gosinbun/filum-app/releases/latest/download/Filum.apk';
+export const INSTALL_SCRIPT_FALLBACK_URL =
+  'https://raw.githubusercontent.com/gosinbun/filum-app/main/public/install.ps1';
+
+/**
+ * Resolves the live `install.ps1` URL:
+ * - On any deployed non-local origin (Vercel or custom domain), returns `${origin}/install.ps1`.
+ * - On localhost / dev preview / SSR, falls back to the official GitHub Raw script URL so copied commands always work.
+ */
+export function getInstallScriptUrl(): string {
+  if (typeof window !== 'undefined') {
+    const { protocol, hostname, origin } = window.location;
+    const isLocalHost =
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '0.0.0.0' ||
+      hostname === '::1' ||
+      hostname.endsWith('.local');
+    if ((protocol === 'https:' || protocol === 'http:') && !isLocalHost && origin && origin !== 'null') {
+      return `${origin}/install.ps1`;
+    }
+  }
+  return INSTALL_SCRIPT_FALLBACK_URL;
+}
+
+export function getWindowsTerminalCommands() {
+  const scriptUrl = getInstallScriptUrl();
+  return {
+    scriptUrl,
+    powershell: `irm ${scriptUrl} | iex`,
+    cmd: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm ${scriptUrl} | iex"`,
+    rawPowerShell: `irm ${INSTALL_SCRIPT_FALLBACK_URL} | iex`,
+  };
+}
 
 /** Official Filum Twin-Wave Monolith mark (assets/brand/filum-symbol.svg) */
 export const FilumLogoMark: React.FC<{ className?: string; tight?: boolean }> = ({
