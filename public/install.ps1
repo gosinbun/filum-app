@@ -154,6 +154,7 @@
         "https://github.com/$repo/releases/latest/download/Filum-Setup.exe"
     }
     $expectedSize = [long]0
+    $expectedSha256 = ''
 
     Write-Step "Checking GitHub Releases ($repo)..."
     try {
@@ -170,10 +171,18 @@
             if ($asset) {
                 if ($asset.browser_download_url) { $downloadUrl = [string]$asset.browser_download_url }
                 if ($asset.size) { $expectedSize = [long]$asset.size }
+                if ($asset.digest -and ([string]$asset.digest -match '^sha256:([0-9a-fA-F]{64})$')) {
+                    $expectedSha256 = $Matches[1].ToLowerInvariant()
+                }
             }
         }
     } catch {
         Write-Warn "GitHub API lookup skipped ($($_.Exception.Message)); using direct release URL."
+    }
+
+    $dlUri = [System.Uri]$downloadUrl
+    if ($dlUri.Scheme -ne 'https' -or -not ($dlUri.Host -ieq 'github.com' -or $dlUri.Host -ieq 'www.github.com' -or $dlUri.Host.EndsWith('.githubusercontent.com', [System.StringComparison]::OrdinalIgnoreCase))) {
+        throw "Untrusted installer download URL blocked: $downloadUrl"
     }
 
     $safeVer = $targetTag.TrimStart('v', 'V')
@@ -198,7 +207,15 @@
         if ($expectedSize -gt 0 -and $fileSize -ne $expectedSize) {
             throw "Installer size mismatch (expected $expectedSize bytes, got $fileSize bytes)."
         }
-        Write-Ok ("Downloaded Filum-Setup.exe ({0:0.0} MB)" -f ($fileSize / 1MB))
+        if ($expectedSha256) {
+            $actualSha256 = (Get-FileHash -Path $tempExe -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actualSha256 -ne $expectedSha256) {
+                throw "Installer SHA-256 integrity mismatch (expected $expectedSha256, got $actualSha256)."
+            }
+            Write-Ok ("Downloaded & verified Filum-Setup.exe ({0:0.0} MB, SHA-256 OK)" -f ($fileSize / 1MB))
+        } else {
+            Write-Ok ("Downloaded Filum-Setup.exe ({0:0.0} MB)" -f ($fileSize / 1MB))
+        }
 
         $installerArgs = @('--silent', '--no-ui')
         if ($wasDaemonOnline) { $installerArgs += '--restart-daemon' }
