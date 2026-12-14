@@ -11,10 +11,10 @@ import {
   ChevronUp,
   Eye,
   GitCompareArrows,
+  HardDrive,
   Minus,
   Plus,
   RotateCcw,
-  ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Square,
@@ -85,7 +85,7 @@ FilumAsciiBanner.displayName = 'FilumAsciiBanner';
 
 const TOUR_TABS: Array<{ id: MobileNavTab; label: string; log: string }> = [
   { id: 'workspace', label: 'Workspace', log: 'Synced workspace telemetry & Overview cards' },
-  { id: 'projects', label: 'Projects', log: 'Listed 6 local folders inside C:\\Users\\alex\\projects' },
+  { id: 'projects', label: 'Projects', log: 'Listed 6 local folders inside C:\\Users\\user1\\projects' },
   { id: 'sessions', label: 'Sessions', log: 'Loaded grouped session history for acme-web' },
   { id: 'settings', label: 'Settings', log: 'Verified paired profile & app preferences' },
 ];
@@ -210,10 +210,10 @@ const FLANK_CARDS: FlankCardSpec[] = [
     floatDelay: '-0.8s',
   },
   {
-    id: 'safety',
-    label: 'Sandbox',
+    id: 'local',
+    label: 'Local',
     side: 'right',
-    Icon: ShieldCheck,
+    Icon: HardDrive,
     posClass: 'right-[41%] bottom-[9%] sm:bottom-auto sm:right-[2%] sm:top-[44%] lg:right-[3%] xl:right-[5%]',
     restRotate: -6,
     tossX: 260,
@@ -334,7 +334,7 @@ const DesktopMonitorVisual: React.FC = React.memo(() => (
                   <span className="text-white/45">Pairing</span>
                   <span className="truncate text-white">
                     <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[#9b7ce8] align-middle" />
-                    <strong className="font-semibold text-[#d5c6ff]">@alexdev</strong>{' '}
+                    <strong className="font-semibold text-[#d5c6ff]">@user1</strong>{' '}
                     <span className="text-white/45">(PAT)</span>
                   </span>
 
@@ -342,16 +342,16 @@ const DesktopMonitorVisual: React.FC = React.memo(() => (
                   <span className="truncate text-[#a8c7ff]">workstation-01-local</span>
 
                   <span className="text-white/45">Workspace</span>
-                  <span className="truncate font-semibold text-white">C:\Users\alex\projects</span>
+                  <span className="truncate font-semibold text-white">C:\Users\user1\projects</span>
 
                   <span className="text-white/45">Local Bind</span>
                   <span className="truncate text-white/70">http://127.0.0.1:45890</span>
 
                   <span className="text-white/45">Antigravity</span>
-                  <span className="truncate text-white/65">C:\Users\alex\AppData\Local\agy\bin\agy.exe</span>
+                  <span className="truncate text-white/65">C:\Users\user1\AppData\Local\agy\bin\agy.exe</span>
 
                   <span className="text-white/45">OpenCode</span>
-                  <span className="truncate text-white/65">C:\Users\alex\AppData\Roaming\npm\opencode</span>
+                  <span className="truncate text-white/65">C:\Users\user1\AppData\Roaming\npm\opencode</span>
                 </div>
               </div>
 
@@ -417,7 +417,8 @@ const DesktopMonitorVisual: React.FC = React.memo(() => (
 DesktopMonitorVisual.displayName = 'DesktopMonitorVisual';
 
 /**
- * Windows Command Prompt Daemon Panel (Stacked Directly Below Android in Section 2).
+ * Windows Terminal Status Panel ("Filum Daemon - status"), matching the desktop host UI
+ * and stacked directly below Android in Section 2.
  */
 const WindowsDaemonPanel: React.FC<{
   mobileTab: MobileNavTab;
@@ -433,17 +434,17 @@ const WindowsDaemonPanel: React.FC<{
       <span className="font-mono text-[10px] text-white/45">Synced live with Android above</span>
     </div>
 
-    {/* Windows Terminal Window */}
+    {/* Windows Terminal Window matching desktop "Filum Daemon - status" */}
     <div className="overflow-hidden rounded-2xl border border-white/12 bg-[#0b0b0e]/95 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]">
       {/* Windows Terminal Tab Chrome */}
       <div className="flex h-9 items-center justify-between border-b border-white/[0.08] bg-[#18181d] px-2.5 text-[11px] text-white/75 select-none">
         <div className="flex min-w-0 items-center gap-1.5">
           <div className="flex items-center gap-2 rounded-t-md bg-[#0b0b0e] px-3 py-1.5 text-[11px] font-medium text-white/90">
             <span className="rounded-[2px] border border-white/25 px-1 font-mono text-[8px] text-white/75">
-              C:\
+              &gt;_
             </span>
             <span translate="no" className="truncate font-mono text-[10.5px]">
-              Command Prompt - filum-daemon.exe
+              Filum Daemon - status
             </span>
             <X className="ml-1 h-3 w-3 text-white/40" aria-hidden="true" />
           </div>
@@ -458,83 +459,57 @@ const WindowsDaemonPanel: React.FC<{
         </div>
       </div>
 
-      {/* Terminal Body */}
+      {/* Terminal Body: Filum PC Host Status */}
       <div
         translate="no"
-        className="overflow-x-auto p-4 font-mono text-[10.5px] leading-[1.58] text-white/80 sm:p-5 sm:text-[11px]"
+        className="overflow-x-auto p-5 font-mono text-[11px] leading-[1.6] text-white/80 sm:p-6 sm:text-[12px]"
       >
-        <div className="text-white/55">Microsoft Windows [Version 10.0.22631]</div>
-        <div className="text-white/45">(c) Microsoft Corporation. All rights reserved.</div>
-
-        <div className="mt-2.5 text-white/80">
-          <span className="text-white/50">C:\Users\alex&gt;</span>cd /d &quot;C:\Users\alex\projects&quot;
-        </div>
-        <div className="mt-1 text-white/95">
-          <span className="text-white/50">C:\Users\alex\projects&gt;</span>filum-daemon.exe
-        </div>
-
-        <div className="my-3.5">
+        <div className="mb-4">
           <FilumAsciiBanner />
         </div>
 
-        <div className="space-y-1">
-          <div>
-            <span className="text-[#9b7ce8]">◆</span>{' '}
-            <strong className="font-semibold text-white">Filum</strong>{' '}
-            <span className="text-white/55">— Local Workstation Daemon · v1.0.0</span>
-          </div>
-          <div>
-            <span className="text-[#c4b1f8]">✓</span> GitHub owner verified:{' '}
-            <strong className="text-white">@alexdev</strong>{' '}
-            <span className="text-white/45">(paired identity)</span>
-          </div>
-          <div>
-            <span className="text-[#c4b1f8]">✓</span> CLI providers ready:{' '}
-            <span className="text-white">Antigravity, OpenCode</span>
-          </div>
-          <div>
-            <span className="text-[#c4b1f8]">✓</span> Synced live AI models{' '}
-            <span className="text-white/55">(Antigravity · OpenCode)</span>
-          </div>
-          <div>
-            <span className="text-[#c4b1f8]">✓</span> Secure link active:{' '}
-            <span className="text-[#c4b1f8]">ready for Android companion</span>
-          </div>
+        <div className="mb-3">
+          <span className="text-[#9b7ce8]">◆</span>{' '}
+          <strong className="font-semibold text-white">Filum</strong>{' '}
+          <span className="text-white/55">— PC Host Status · v1.0.0</span>
         </div>
 
-        <div className="mt-3.5 rounded-lg border border-white/15 bg-white/[0.02] p-3">
-          <div className="-mt-5 mb-2 inline-block bg-[#0b0b0e] px-1.5 text-[10px] text-white/55">
-            Filum Daemon Running
+        <div className="rounded-lg border border-white/15 bg-white/[0.02] px-4 py-3.5">
+          <div className="-mt-6 mb-2 inline-block bg-[#0b0b0e] px-1.5 text-[11px] text-white/55">
+            Host Configuration
           </div>
-          <div className="grid grid-cols-[92px_1fr] gap-x-3 gap-y-1 text-[10.5px] sm:grid-cols-[104px_1fr] sm:text-[11px]">
-            <span className="text-white/45">Status</span>
-            <span className="text-white">
-              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#9b7ce8] align-middle" />
-              Online &amp; ready for mobile app
+          <div className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-[11px] sm:grid-cols-[112px_1fr] sm:text-[12px]">
+            <span className="text-white/45">Pairing</span>
+            <span className="truncate text-white">
+              <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#9b7ce8] align-middle" />
+              <strong className="font-semibold text-[#d5c6ff]">@user1</strong>{' '}
+              <span className="text-white/45">(PAT)</span>
             </span>
 
-            <span className="text-white/45">Host</span>
-            <span className="text-white">WORKSTATION-01 (Windows)</span>
-
-            <span className="text-white/45">Account</span>
-            <span className="text-white">@alexdev (Verified owner)</span>
+            <span className="text-white/45">Host ID</span>
+            <span className="truncate text-[#a8c7ff]">workstation-01-local</span>
 
             <span className="text-white/45">Workspace</span>
-            <span className="truncate text-white">C:\Users\alex\projects</span>
+            <span className="truncate font-semibold text-white">C:\Users\user1\projects</span>
 
-            <span className="text-white/45">Providers</span>
-            <span className="text-white">Antigravity · OpenCode</span>
+            <span className="text-white/45">Local Bind</span>
+            <span className="truncate text-white/70">http://127.0.0.1:45890</span>
 
-            <span className="text-white/45">Boundary</span>
-            <span className="text-[#c4b1f8]">100% Local Disk · Sandbox Active</span>
+            <span className="text-white/45">Antigravity</span>
+            <span className="truncate text-white/65">C:\Users\user1\AppData\Local\agy\bin\agy.exe</span>
+
+            <span className="text-white/45">OpenCode</span>
+            <span className="truncate text-white/65">C:\Users\user1\AppData\Roaming\npm\opencode</span>
           </div>
         </div>
 
-        <div className="mt-3 border-t border-white/[0.08] pt-2.5">
-          <div className="text-[10px] text-white/45">
-            Open the Filum Android app to connect. Press Ctrl+C to stop.
-          </div>
-          <div className="mt-1.5 space-y-1">
+        <div className="mt-5 flex items-center gap-1.5 text-[11.5px] text-white/75 sm:text-[12.5px]">
+          <span>Press any key to continue . . .</span>
+          <span className="inline-block h-3.5 w-[1.5px] bg-white/80" aria-hidden="true" />
+        </div>
+
+        <div className="mt-4 border-t border-white/[0.08] pt-3">
+          <div className="space-y-1">
             {liveEvents.map((evt, idx) => (
               <div
                 key={evt}
@@ -595,7 +570,7 @@ const HAND_OVERLAY_BOX: React.CSSProperties = {
  * 2) Studio Hand rises holding the LIVE interactive Filum Android phone with "Your Desk. / In Your Pocket." behind
  * 3) Articulated thumb + 4 fingers uncurl & cross-morph into a photorealistic open hand -> phone becomes non-interactive
  *    and tumbles through a long center-axis 3D gravity fall
- * 4) Phone catches cleanly upright in Section 2 dead-center ABOVE the Windows Command Prompt (filum-daemon.exe)
+ * 4) Phone catches cleanly upright in Section 2 dead-center ABOVE the Windows Terminal ("Filum Daemon - status")
  */
 export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
   introPhase,
@@ -1141,7 +1116,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
       {/*
         PART B (Section 2): OVERLAPS FINAL VIEWPORT OF PART A (`margin-top: -(100vh - 72px)`) SO THIS GLASS CARD
         RISES UP DIRECTLY BENEATH THE CENTERED SPINNING 3D PIXEL 10 PRO MOONSTONE & CATCHES IT WITH ZERO GAP!
-        Once landed (p = 1.0), 100% live interactive demo right above Windows Command Prompt (filum-daemon.exe).
+        Once landed (p = 1.0), 100% live interactive demo right above the Windows Terminal status panel.
       */}
       <section
         id="console"
@@ -1192,7 +1167,7 @@ export const HeroToConsoleStage: React.FC<HeroToConsoleStageProps> = ({
               <div className="h-8 w-px bg-gradient-to-b from-[#6544b7]/25 to-white/15" />
             </div>
 
-            {/* Bottom Center: Full-Width Windows PC Host Daemon (filum-daemon.exe) */}
+            {/* Bottom Center: Full-Width Windows PC Host Status Panel */}
             <WindowsDaemonPanel
               mobileTab={mobileTab}
               liveEvents={liveEvents}

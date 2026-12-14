@@ -6,10 +6,9 @@ import {
   KeyRound,
   ShieldAlert,
 } from 'lucide-react';
-import { SectionEyebrow } from '../ui/Primitives';
 import { SweepReveal } from '../ui/MotionPrimitives';
 
-interface SafetyDeckCard {
+interface LocalDeckCard {
   index: string;
   icon: React.FC<{ className?: string }>;
   tag: string;
@@ -21,61 +20,60 @@ interface SafetyDeckCard {
   secondaryRule: string;
 }
 
-const SAFETY_DECK: SafetyDeckCard[] = [
+const LOCAL_DECK: LocalDeckCard[] = [
   {
     index: '01',
     icon: FolderLock,
-    tag: 'FOLDER ISOLATION',
+    tag: 'WORKSPACE',
     title: 'Workspace Folder Lock',
     statement:
-      'Filum only reads inside the workspace directory you choose on Windows. System folders and paths outside your configured root are always refused.',
-    caption: 'Enforced locally on your Windows host · Zero outside-root access',
+      'Filum only reads inside the workspace directory you choose on Windows. System folders and paths outside your configured root are refused.',
+    caption: 'Only accesses your selected workspace directory',
     ruleLabel: 'Allowed root',
-    ruleValue: 'C:\\Users\\alex\\projects\\*',
-    secondaryRule: 'Blocks ~/.ssh & Windows system paths',
+    ruleValue: 'C:\\Users\\user1\\projects\\*',
+    secondaryRule: 'Outside paths & system folders skipped',
   },
   {
     index: '02',
     icon: ShieldAlert,
-    tag: 'SECRET CHECK',
+    tag: 'GIT CHECK',
     title: 'Pre-Push Secret Guard',
     statement:
       'Before committing or pushing to GitHub, staged files are checked for sensitive files and oversized binaries so secrets stay off remote branches.',
-    caption: 'Runs before every push executes · Flags sensitive patterns automatically',
-    ruleLabel: 'Flagged patterns',
+    caption: 'Checks staged files before every Git push',
+    ruleLabel: 'Checked patterns',
     ruleValue: '.env* · *.pem · *.key · credentials.json',
-    secondaryRule: 'Warns clearly before any remote push',
+    secondaryRule: 'Warns before pushing sensitive files',
   },
   {
     index: '03',
     icon: KeyRound,
-    tag: 'GITHUB IDENTITY',
+    tag: 'GITHUB',
     title: 'Your Own GitHub Account',
     statement:
       'Pairing is tied directly to your own GitHub identity. Your code stays on your computer with no third-party cloud workspace storing repositories.',
-    caption: 'Owner @alexdev · Matched GitHub identity · Private on your Windows disk',
-    ruleLabel: 'Verified owner',
-    ruleValue: '@alexdev · Matched identity',
-    secondaryRule: 'Local-first storage on your own disk',
+    caption: 'Paired with @user1 · Repositories stay on your PC',
+    ruleLabel: 'Paired account',
+    ruleValue: '@user1',
+    secondaryRule: 'No third-party cloud workspace',
   },
   {
     index: '04',
     icon: GitCommitHorizontal,
-    tag: 'LOCAL ROLLBACK',
+    tag: 'ROLLBACK',
     title: 'Isolated Git Checkpoints',
     statement:
       'Before an AI prompt edits files inside a Git repository, Filum saves an isolated local tree checkpoint so you can roll back cleanly in one tap.',
-    caption: 'Pre-prompt Git tree snapshot · Zero branch clutter · Instant 1-tap Undo',
-    ruleLabel: 'Safety net',
-    ruleValue: 'Pre-prompt local tree snapshot',
-    secondaryRule: 'Clean 1-tap Undo without extra branches',
+    caption: 'Pre-prompt tree snapshot for clean 1-tap undo',
+    ruleLabel: 'Rollback',
+    ruleValue: 'Pre-prompt tree snapshot',
+    secondaryRule: '1-tap undo without extra branches',
   },
 ];
 
 /**
- * Section 4: Local Safety Boundaries — Sticky Stacked Folder-Tab Card Deck
- * Mirrors the tactile Boldium-style stacking scroll pattern with Lenis smooth scrolling:
- * each full-width card glides smoothly over the previous card while leaving its top header bar
+ * Section 4: Local-First Architecture — Sticky Stacked Folder-Tab Card Deck
+ * Each full-width card glides smoothly over the previous card while leaving its top header bar
  * stacked cleanly above, then releases the entire stack together into Section 5.
  */
 export const SafetyBoundariesSection: React.FC = () => {
@@ -86,22 +84,18 @@ export const SafetyBoundariesSection: React.FC = () => {
     >
       {/* Section Heading */}
       <div className="mb-12 max-w-xl sm:mb-14">
-        <SweepReveal direction="left" duration={0.7}>
-          <SectionEyebrow label="Local Safety" tag="On Your Machine" />
-        </SweepReveal>
-
-        <h2 className="mt-5 text-3xl font-semibold tracking-tight leading-[1.04] text-white md:text-5xl">
-          <SweepReveal direction="left" delay={0.08} duration={0.82}>
+        <h2 className="text-3xl font-semibold tracking-tight leading-[1.04] text-white md:text-5xl">
+          <SweepReveal direction="left" delay={0.04} duration={0.82}>
             Stays on your
           </SweepReveal>
-          <SweepReveal direction="left" delay={0.18} duration={0.86}>
+          <SweepReveal direction="left" delay={0.14} duration={0.86}>
             own computer.
           </SweepReveal>
         </h2>
 
-        <SweepReveal direction="up" delay={0.28} duration={0.76} className="mt-5 max-w-md">
+        <SweepReveal direction="up" delay={0.24} duration={0.76} className="mt-5 max-w-md">
           <p className="text-sm leading-relaxed text-white/60 sm:text-base">
-            Four straightforward boundaries built into the local host so you stay in control of every file, secret, and push.
+            Your code, Git history, and terminal sessions remain directly on your Windows machine.
           </p>
         </SweepReveal>
       </div>
@@ -116,7 +110,7 @@ export const SafetyBoundariesSection: React.FC = () => {
           } as React.CSSProperties
         }
       >
-        {SAFETY_DECK.map((item, idx) => {
+        {LOCAL_DECK.map((item, idx) => {
           const Icon = item.icon;
           return (
             <article
@@ -155,10 +149,10 @@ export const SafetyBoundariesSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* Asymmetric 2-Column Editorial Body (matches Boldium reference layout) */}
+              {/* Balanced 2-Column Body (both left rule box & right statement vertically centered) */}
               <div className="grid min-h-[clamp(240px,38vh,340px)] grid-cols-1 gap-8 p-6 sm:p-8 md:grid-cols-12 md:gap-10 md:p-10">
-                {/* Left Column: Generous Airy Space + Bottom-Anchored Boundary Rule Link/Proof */}
-                <div className="order-2 flex flex-col justify-end md:order-1 md:col-span-5">
+                {/* Left Column: Vertically Centered Rule Proof Box */}
+                <div className="order-2 flex flex-col justify-center md:order-1 md:col-span-5">
                   <div className="rounded-2xl border border-white/[0.08] bg-[#0b0a10]/85 p-4 font-mono text-[11px]">
                     <div className="flex items-center gap-1.5 text-[10px] tracking-wider text-[#c4b1f8] uppercase">
                       <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -171,7 +165,7 @@ export const SafetyBoundariesSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right Column: Prominent Editorial Boundary Statement + Subtle Caption Below */}
+                {/* Right Column: Prominent Editorial Statement + Subtle Caption Below */}
                 <div className="order-1 flex flex-col justify-center md:order-2 md:col-span-7">
                   <div
                     aria-hidden="true"

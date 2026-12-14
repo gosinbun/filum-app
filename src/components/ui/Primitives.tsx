@@ -38,9 +38,8 @@ export function getWindowsTerminalCommands() {
   const scriptUrl = getInstallScriptUrl();
   return {
     scriptUrl,
-    powershell: `irm ${scriptUrl} | iex`,
     cmd: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm ${scriptUrl} | iex"`,
-    rawPowerShell: `irm ${INSTALL_SCRIPT_FALLBACK_URL} | iex`,
+    rawCmd: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm ${INSTALL_SCRIPT_FALLBACK_URL} | iex"`,
   };
 }
 

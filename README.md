@@ -8,22 +8,13 @@ Filum requires both parts installed together from [GitHub Releases](https://gith
 
 ### 1. Windows PC Host Daemon
 
-**Option A — One-Line Terminal Installer (PowerShell):**
-
-```powershell
-irm https://raw.githubusercontent.com/gosinbun/filum-app/main/public/install.ps1 | iex
-```
-
-Or from Command Prompt (CMD):
+**Option A — One-Line CMD Installer (Command Prompt):**
 
 ```bat
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/gosinbun/filum-app/main/public/install.ps1 | iex"
 ```
 
-Optional environment variables before running the installer:
-- `$env:FILUM_VERSION = "v1.0.1"` — Pin a specific release tag (default: latest).
-- `$env:FILUM_NO_AUTOSTART = "1"` — Skip Windows auto-start registration.
-- `$env:FILUM_NO_LAUNCH = "1"` — Do not launch `FilumTray.exe` after install.
+Then run `filum setup` in the same Command Prompt window.
 
 **Option B — Standalone Windows Installer:**
 

@@ -49,7 +49,7 @@ interface PlaceholderProject {
   github?: boolean;
 }
 
-const WORKSPACE_ROOT = 'C:\\Users\\alex\\projects';
+const WORKSPACE_ROOT = 'C:\\Users\\user1\\projects';
 
 const PROJECTS: PlaceholderProject[] = [
   { name: 'acme-web', path: `${WORKSPACE_ROOT}\\acme-web`, git: true },
@@ -80,7 +80,7 @@ const SESSIONS = [
 /**
  * Pixel-faithful interactive 6.67-inch 20:9 Android companion preview
  * modeled on the real Filum mobile app flow (Workspace, Projects, Sessions, Settings)
- * using 100% generic placeholders (WORKSTATION-01, @alexdev, C:\Users\alex\projects).
+ * using 100% generic placeholders (WORKSTATION-01, @user1, C:\Users\user1\projects).
  */
 export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
   activeTab,
@@ -192,9 +192,9 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4b1f8] via-[#6544b7] to-[#261a45] text-[10px] font-extrabold text-white ring-1 ring-white/25"
                           aria-hidden="true"
                         >
-                          A
+                          U
                         </span>
-                        <span className="truncate text-[10.5px] font-medium text-white/85">Hey alexdev!</span>
+                        <span className="truncate text-[10.5px] font-medium text-white/85">Hey user1!</span>
                         <span
                           translate="no"
                           className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#6544b7]/55 bg-[#261a45]/70 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold text-[#c4b1f8]"
@@ -747,7 +747,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                   <div>
                     <h3 className="text-base font-extrabold tracking-tight text-white">Settings</h3>
                     <p translate="no" className="mt-0.5 font-mono text-[9px] text-white/45">
-                      Antigravity (agy) • @alexdev • WORKSTATION-01
+                      Antigravity (agy) • @user1 • WORKSTATION-01
                     </p>
                   </div>
 
@@ -764,7 +764,7 @@ export const FilumMobilePhone: React.FC<FilumMobilePhoneProps> = React.memo(({
                         <div>
                           <div className="text-[11px] font-bold text-white">Profile</div>
                           <div translate="no" className="font-mono text-[9px] text-white/45">
-                            alexdev • WORKSTATION-01
+                            user1 • WORKSTATION-01
                           </div>
                         </div>
                       </div>

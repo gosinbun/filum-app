@@ -7,7 +7,7 @@ import { EASE_CINEMATIC, MagneticButton } from '../ui/MotionPrimitives';
 const LEFT_LINKS = [
   { label: 'Preview', href: '#console' },
   { label: 'Workflow', href: '#workflow' },
-  { label: 'Safety', href: '#safety' },
+  { label: 'Local', href: '#safety' },
 ];
 
 const RIGHT_LINKS = [

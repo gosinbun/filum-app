@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Terminal } from 'lucide-react';
 import { getWindowsTerminalCommands } from './Primitives';
 
-export type WindowsShellMode = 'powershell' | 'cmd';
-
 async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -88,63 +86,35 @@ export const InlineCopyButton: React.FC<CopyButtonProps> = ({
 };
 
 interface WindowsInstallCommandBoxProps {
-  defaultShell?: WindowsShellMode;
   compact?: boolean;
   className?: string;
 }
 
 /**
- * Interactive PowerShell / CMD one-line Windows installer command box
- * powered by `/install.ps1` (or GitHub Raw fallback during local preview).
+ * Single-mode Windows Command Prompt (CMD) one-line installer box
+ * backed by `/install.ps1` (or GitHub Raw fallback during local preview).
  */
 export const WindowsInstallCommandBox: React.FC<WindowsInstallCommandBoxProps> = ({
-  defaultShell = 'powershell',
   compact = false,
   className = '',
 }) => {
-  const [shell, setShell] = useState<WindowsShellMode>(defaultShell);
-  const commands = useMemo(() => getWindowsTerminalCommands(), []);
-  const activeCommand = shell === 'powershell' ? commands.powershell : commands.cmd;
-  const promptPrefix = shell === 'powershell' ? 'PS>' : 'C:\\>';
+  const { cmd } = useMemo(() => getWindowsTerminalCommands(), []);
 
   return (
     <div
       className={`overflow-hidden rounded-2xl border border-white/12 bg-[#0b0a10]/92 transition-colors hover:border-[#6544b7]/55 ${className}`}
     >
-      {/* Top Bar: Shell Switcher + Copy Action */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-3 py-2 sm:px-4 sm:py-2.5">
-        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/10 bg-[#12101b] p-0.5 sm:gap-1">
-          <button
-            type="button"
-            onClick={() => setShell('powershell')}
-            aria-pressed={shell === 'powershell'}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors cursor-pointer sm:gap-1.5 sm:px-3 sm:text-[11px] ${
-              shell === 'powershell'
-                ? 'bg-[#6544b7] text-white shadow-[0_4px_14px_-4px_rgba(101,68,183,0.85)]'
-                : 'text-white/55 hover:text-white/85'
-            }`}
-          >
-            <Terminal className="h-3 w-3" aria-hidden="true" />
-            <span>PowerShell</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShell('cmd')}
-            aria-pressed={shell === 'cmd'}
-            className={`rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors cursor-pointer sm:px-3 sm:text-[11px] ${
-              shell === 'cmd'
-                ? 'bg-[#6544b7] text-white shadow-[0_4px_14px_-4px_rgba(101,68,183,0.85)]'
-                : 'text-white/55 hover:text-white/85'
-            }`}
-          >
-            CMD
-          </button>
-        </div>
+      {/* Top Bar: CMD Label + Copy Action */}
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-3.5 py-2 sm:px-4 sm:py-2.5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#261a45] px-3 py-1 font-mono text-[11px] font-medium text-[#d5c6ff] ring-1 ring-[#6544b7]/45">
+          <Terminal className="h-3 w-3" aria-hidden="true" />
+          <span>CMD</span>
+        </span>
 
-        <InlineCopyButton text={activeCommand} compact={compact} />
+        <InlineCopyButton text={cmd} compact={compact} />
       </div>
 
-      {/* Monospace Single-Line Command */}
+      {/* Monospace Single-Line CMD Command */}
       <div
         data-lenis-prevent
         className={`flex items-center gap-2.5 overflow-x-auto font-mono [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
@@ -152,10 +122,10 @@ export const WindowsInstallCommandBox: React.FC<WindowsInstallCommandBoxProps> =
         }`}
       >
         <span className="shrink-0 font-semibold text-[#c4b1f8] select-none" aria-hidden="true">
-          {promptPrefix}
+          C:\&gt;
         </span>
         <code translate="no" className="whitespace-nowrap text-white/92 select-all">
-          {activeCommand}
+          {cmd}
         </code>
       </div>
     </div>
@@ -169,10 +139,10 @@ interface SingleCommandRowProps {
   className?: string;
 }
 
-/** Compact single-line copyable CLI snippet row (e.g. `filum setup`, env vars). */
+/** Compact single-line copyable CLI snippet row (e.g. `filum setup`). */
 export const SingleCommandRow: React.FC<SingleCommandRowProps> = ({
   command,
-  prefix = 'PS>',
+  prefix = 'C:\\>',
   label,
   className = '',
 }) => (

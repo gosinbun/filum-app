@@ -228,7 +228,7 @@ export const App: React.FC = () => {
                   <WorkflowHorizontalSection />
                 </Suspense>
 
-                {/* Section 4: Local Safety Boundaries (Sticky Stacked Card Deck — no transform/defer wrapper!) */}
+                {/* Section 4: Local-First Cards (Sticky Stacked Card Deck — no transform/defer wrapper!) */}
                 <Suspense fallback={<SectionFallback minHeight="100vh" />}>
                   <SafetyBoundariesSection />
                 </Suspense>

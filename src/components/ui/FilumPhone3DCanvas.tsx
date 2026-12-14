@@ -180,12 +180,12 @@ function createStaticFilumScreenTexture(maxAnisotropy: number): THREE.CanvasText
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 20px Inter, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('A', 52, 117);
+  ctx.fillText('U', 52, 117);
   ctx.textAlign = 'left';
 
   ctx.fillStyle = 'rgba(255,255,255,0.88)';
   ctx.font = '500 21px Inter, system-ui, sans-serif';
-  ctx.fillText('Hey alexdev!', 90, 117);
+  ctx.fillText('Hey user1!', 90, 117);
 
   fillRoundRect(ctx, 232, 92, 198, 36, 18, 'rgba(38,26,69,0.75)', 'rgba(101,68,183,0.65)', 2);
   ctx.beginPath();
@@ -329,7 +329,7 @@ function createStaticFilumScreenTexture(maxAnisotropy: number): THREE.CanvasText
   ctx.fillText('acme-web', 88, 1044);
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.font = '500 16px JetBrains Mono, monospace';
-  ctx.fillText('C:\\Users\\alex\\projects\\acme-web', 88, 1072);
+  ctx.fillText('C:\\Users\\user1\\projects\\acme-web', 88, 1072);
 
   // Bottom Floating Pill Navigation Bar (with crisp minimal icon strokes)
   fillRoundRect(ctx, 48, H - 148, W - 96, 102, 51, 'rgba(20,20,25,0.95)', 'rgba(255,255,255,0.14)', 2);
