@@ -51,7 +51,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How do I update or uninstall Filum?',
-    a: 'Update from the Windows System Tray or re-run the CMD install command. To uninstall, remove "Filum PC Host" in Windows Installed Apps.',
+    a: 'Update from the Windows System Tray or re-run the terminal install command. To uninstall, remove "Filum PC Host" in Windows Installed Apps.',
   },
   {
     q: 'Does my Windows PC need to stay on?',
@@ -168,8 +168,7 @@ export const SetupGuidePage: React.FC<SetupGuidePageProps> = ({ onBackHome }) =>
                     Install Filum on Windows
                   </h3>
                   <p className="text-sm leading-relaxed text-white/62 sm:mt-1.5">
-                    Open <span className="text-white/90">Command Prompt (CMD)</span> and run the one-line command below,
-                    or download{' '}
+                    Open <span className="text-white/90">Windows Terminal</span> and run the command below, or download{' '}
                     <code translate="no" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-white/90">
                       Filum-Setup.exe
                     </code>{' '}
@@ -227,7 +226,7 @@ export const SetupGuidePage: React.FC<SetupGuidePageProps> = ({ onBackHome }) =>
                     <code translate="no" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-white/90">
                       filum setup
                     </code>{' '}
-                    in CMD to sign in with GitHub and choose your project folder (e.g.{' '}
+                    in the terminal to sign in with GitHub and choose your project folder (e.g.{' '}
                     <code translate="no" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-white/90">
                       C:\Users\user1\projects
                     </code>
@@ -300,7 +299,7 @@ export const SetupGuidePage: React.FC<SetupGuidePageProps> = ({ onBackHome }) =>
               CLI Commands
             </h2>
             <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white/75 uppercase">
-              CMD
+              Terminal
             </span>
           </div>
 

@@ -8,13 +8,13 @@ Filum requires both parts installed together from [GitHub Releases](https://gith
 
 ### 1. Windows PC Host Daemon
 
-**Option A — One-Line CMD Installer (Command Prompt):**
+**Option A — One-Line Terminal Installer:**
 
-```bat
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/gosinbun/filum-app/main/public/install.ps1 | iex"
+```powershell
+irm https://filum-remote.vercel.app/install.ps1 | iex
 ```
 
-Then run `filum setup` in the same Command Prompt window.
+Then run `filum setup` in the same terminal window.
 
 **Option B — Standalone Windows Installer:**
 

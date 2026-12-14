@@ -11,12 +11,12 @@ export const WINDOWS_DOWNLOAD_URL =
 export const ANDROID_DOWNLOAD_URL =
   'https://github.com/gosinbun/filum-app/releases/latest/download/Filum.apk';
 export const INSTALL_SCRIPT_FALLBACK_URL =
-  'https://raw.githubusercontent.com/gosinbun/filum-app/main/public/install.ps1';
+  'https://filum-remote.vercel.app/install.ps1';
 
 /**
  * Resolves the live `install.ps1` URL:
  * - On any deployed non-local origin (Vercel or custom domain), returns `${origin}/install.ps1`.
- * - On localhost / dev preview / SSR, falls back to the official GitHub Raw script URL so copied commands always work.
+ * - On localhost / dev preview / SSR, falls back to the live production URL so copied commands always work.
  */
 export function getInstallScriptUrl(): string {
   if (typeof window !== 'undefined') {
@@ -38,8 +38,7 @@ export function getWindowsTerminalCommands() {
   const scriptUrl = getInstallScriptUrl();
   return {
     scriptUrl,
-    cmd: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm ${scriptUrl} | iex"`,
-    rawCmd: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm ${INSTALL_SCRIPT_FALLBACK_URL} | iex"`,
+    install: `irm ${scriptUrl} | iex`,
   };
 }
 

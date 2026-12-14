@@ -91,30 +91,30 @@ interface WindowsInstallCommandBoxProps {
 }
 
 /**
- * Single-mode Windows Command Prompt (CMD) one-line installer box
- * backed by `/install.ps1` (or GitHub Raw fallback during local preview).
+ * Single-mode Windows Terminal one-line installer box
+ * backed by `/install.ps1`.
  */
 export const WindowsInstallCommandBox: React.FC<WindowsInstallCommandBoxProps> = ({
   compact = false,
   className = '',
 }) => {
-  const { cmd } = useMemo(() => getWindowsTerminalCommands(), []);
+  const { install } = useMemo(() => getWindowsTerminalCommands(), []);
 
   return (
     <div
       className={`overflow-hidden rounded-2xl border border-white/12 bg-[#0b0a10]/92 transition-colors hover:border-[#6544b7]/55 ${className}`}
     >
-      {/* Top Bar: CMD Label + Copy Action */}
+      {/* Top Bar: Terminal Label + Copy Action */}
       <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-3.5 py-2 sm:px-4 sm:py-2.5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#261a45] px-3 py-1 font-mono text-[11px] font-medium text-[#d5c6ff] ring-1 ring-[#6544b7]/45">
           <Terminal className="h-3 w-3" aria-hidden="true" />
-          <span>CMD</span>
+          <span>Terminal</span>
         </span>
 
-        <InlineCopyButton text={cmd} compact={compact} />
+        <InlineCopyButton text={install} compact={compact} />
       </div>
 
-      {/* Monospace Single-Line CMD Command */}
+      {/* Monospace Single-Line Terminal Command */}
       <div
         data-lenis-prevent
         className={`flex items-center gap-2.5 overflow-x-auto font-mono [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
@@ -122,10 +122,10 @@ export const WindowsInstallCommandBox: React.FC<WindowsInstallCommandBoxProps> =
         }`}
       >
         <span className="shrink-0 font-semibold text-[#c4b1f8] select-none" aria-hidden="true">
-          C:\&gt;
+          &gt;
         </span>
         <code translate="no" className="whitespace-nowrap text-white/92 select-all">
-          {cmd}
+          {install}
         </code>
       </div>
     </div>
@@ -142,7 +142,7 @@ interface SingleCommandRowProps {
 /** Compact single-line copyable CLI snippet row (e.g. `filum setup`). */
 export const SingleCommandRow: React.FC<SingleCommandRowProps> = ({
   command,
-  prefix = 'C:\\>',
+  prefix = '>',
   label,
   className = '',
 }) => (

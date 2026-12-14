@@ -18,7 +18,7 @@ export const SetupStepsSection: React.FC<SetupStepsSectionProps> = ({ onOpenGuid
     <section id="setup" className="relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-28">
       <div className="mb-12 max-w-xl">
         <SweepReveal direction="left" duration={0.7}>
-          <SectionEyebrow label="Setup" tag="CMD or .exe · MIT" />
+          <SectionEyebrow label="Setup" tag="Terminal or .exe · MIT" />
         </SweepReveal>
 
         <h2 className="mt-5 text-3xl font-semibold tracking-tight leading-[1.04] text-white md:text-5xl">
@@ -54,7 +54,7 @@ export const SetupStepsSection: React.FC<SetupStepsSectionProps> = ({ onOpenGuid
               <code translate="no" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/85">
                 Filum-Setup.exe
               </code>{' '}
-              or paste the CMD command below, then pick your workspace folder and sign in with GitHub.
+              or paste the terminal command below, then pick your workspace folder and sign in with GitHub.
             </p>
           </div>
 
@@ -167,7 +167,7 @@ export const SetupStepsSection: React.FC<SetupStepsSectionProps> = ({ onOpenGuid
         </m.div>
       </div>
 
-      {/* Full-Width Windows CMD One-Line Installer Dock */}
+      {/* Full-Width Windows Terminal One-Line Installer Dock */}
       <m.div
         initial={{ opacity: 0, y: 24, scale: 0.99 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -179,10 +179,10 @@ export const SetupStepsSection: React.FC<SetupStepsSectionProps> = ({ onOpenGuid
           <div className="max-w-md">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-wider text-[#c4b1f8] uppercase">
               <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Windows CMD Installer</span>
+              <span>Windows Terminal Installer</span>
             </div>
             <h3 className="mt-2 text-lg font-semibold tracking-tight text-white sm:text-xl">
-              Install from Command Prompt (CMD)
+              Install from Terminal
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-white/60">
               Downloads the latest Windows release, adds{' '}
@@ -227,7 +227,7 @@ export const SetupStepsSection: React.FC<SetupStepsSectionProps> = ({ onOpenGuid
 
       {/* Honest 1-line prerequisites */}
       <p className="mt-8 text-center font-mono text-[11px] text-white/45">
-        Open-source MIT · Requires Windows (CMD or .exe), Antigravity or OpenCode CLI, and an Android device.
+        Open-source MIT · Requires Windows (Terminal or .exe), Antigravity or OpenCode CLI, and an Android device.
       </p>
     </section>
   );
